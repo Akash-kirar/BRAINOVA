@@ -2013,17 +2013,6 @@ export default function App() {
                         </div>
                         <span className="text-[#3b82f6] font-bold text-sm">{totalXP}</span>
                       </button>
-                      {pwa.isInstallable && !pwa.isInstalled && (
-                        <button 
-                          onClick={() => pwa.promptInstall()}
-                          className="flex items-center gap-1.5 bg-emerald-500/15 border border-emerald-500/40 px-3 py-1.5 rounded-full hover:bg-emerald-500/25 transition-all text-xs font-bold text-emerald-300 shadow-sm active:scale-95 cursor-pointer"
-                          title="Install Brainova App"
-                        >
-                          <Download className="w-3.5 h-3.5 text-emerald-400" />
-                          <span className="hidden sm:inline">Install App</span>
-                          <span className="sm:hidden">Install</span>
-                        </button>
-                      )}
                     </div>
                   </div>
                 )}
