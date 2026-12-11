@@ -4,10 +4,20 @@ import { Sparkles, Rocket, Brain, Puzzle, Calculator, Zap, ArrowLeft, BookOpen, 
 
 interface QuickActionsProps {
   onPlay?: (gameId: string) => void;
+  isAllOpen?: boolean;
+  onAllOpenChange?: (open: boolean) => void;
 }
 
-export default function QuickActions({ onPlay }: QuickActionsProps) {
-  const [isAllOpen, setIsAllOpen] = useState(false);
+export default function QuickActions({ onPlay, isAllOpen: controlledAllOpen, onAllOpenChange }: QuickActionsProps) {
+  const [internalAllOpen, setInternalAllOpen] = useState(false);
+  const isAllOpen = controlledAllOpen ?? internalAllOpen;
+  const setIsAllOpen = (next: boolean) => {
+    if (onAllOpenChange) {
+      onAllOpenChange(next);
+    } else {
+      setInternalAllOpen(next);
+    }
+  };
 
   const allActions = [
     {
@@ -84,36 +94,36 @@ export default function QuickActions({ onPlay }: QuickActionsProps) {
     }
   ];
 
-  const visibleActions = allActions.slice(0, 2);
+  const visibleActions = allActions.slice(0, 4);
 
   return (
     <>
       <div className="w-full">
-        <div className="flex justify-between items-end mb-4">
-          <h3 className="text-[22px] font-bold text-white leading-none">Quick Actions</h3>
+        <div className="flex justify-between items-end mb-3.5 sm:mb-4">
+          <h3 className="text-lg sm:text-[22px] font-bold text-white leading-none">Quick Actions</h3>
           <button 
             onClick={() => setIsAllOpen(true)}
-            className="text-[#e879f9] text-[15px] font-medium hover:text-[#f0abfc] transition-colors"
+            className="text-[#e879f9] text-xs sm:text-[15px] font-medium hover:text-[#f0abfc] transition-colors cursor-pointer"
           >
             See All
           </button>
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
-          {visibleActions.map((action) => (
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          {visibleActions.map((action, idx) => (
             <button 
               key={action.id}
               onClick={() => {
                 setIsAllOpen(false);
                 if (onPlay) onPlay(action.gameId);
               }}
-              className={`flex flex-col items-start p-5 rounded-[24px] border border-opacity-30 transition-transform duration-300 hover:scale-[1.02] active:scale-[0.98] text-left group ${action.bg}`}
+              className={`${idx >= 2 ? 'hidden lg:flex' : 'flex'} flex-col items-start p-3.5 sm:p-5 rounded-[20px] sm:rounded-[24px] border border-opacity-30 transition-transform duration-300 hover:scale-[1.02] active:scale-[0.98] text-left group cursor-pointer ${action.bg}`}
             >
-              <div className={`w-14 h-14 rounded-full flex items-center justify-center mb-6 shadow-inner ${action.iconBg}`}>
+              <div className={`w-11 h-11 sm:w-14 sm:h-14 rounded-full flex items-center justify-center mb-4 sm:mb-6 shadow-inner ${action.iconBg}`}>
                 {action.icon}
               </div>
-              <h4 className="font-bold text-[17px] text-white leading-tight mb-1">{action.title}</h4>
-              <p className="text-[14px] text-white/50">{action.duration}</p>
+              <h4 className="font-bold text-[15px] sm:text-[17px] text-white leading-tight mb-1">{action.title}</h4>
+              <p className="text-xs sm:text-[14px] text-white/50">{action.duration}</p>
             </button>
           ))}
         </div>
@@ -128,19 +138,19 @@ export default function QuickActions({ onPlay }: QuickActionsProps) {
             exit={{ opacity: 0, x: 20 }}
             className="fixed inset-0 z-[100] bg-[#0a0a10] overflow-y-auto hide-scrollbar"
           >
-            <div className="p-6 pb-24 max-w-lg mx-auto">
-              <div className="flex items-center justify-between mb-8">
+            <div className="p-4 sm:p-6 pb-24 max-w-5xl mx-auto">
+              <div className="flex items-center justify-between mb-6 sm:mb-8">
                 <button
                   onClick={() => setIsAllOpen(false)}
-                  className="w-10 h-10 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center transition-colors"
+                  className="w-10 h-10 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center transition-colors cursor-pointer"
                 >
                   <ArrowLeft className="w-5 h-5 text-white" />
                 </button>
-                <h2 className="text-xl font-bold text-white">All Quick Actions</h2>
+                <h2 className="text-lg sm:text-xl font-bold text-white">All Quick Actions</h2>
                 <div className="w-10"></div> {/* Spacer for centering */}
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
                 {allActions.map((action) => (
                   <button 
                     key={action.id}
@@ -148,13 +158,13 @@ export default function QuickActions({ onPlay }: QuickActionsProps) {
                 setIsAllOpen(false);
                 if (onPlay) onPlay(action.gameId);
               }}
-              className={`flex flex-col items-start p-5 rounded-[24px] border border-opacity-30 transition-transform duration-300 hover:scale-[1.02] active:scale-[0.98] text-left group ${action.bg}`}
+              className={`flex flex-col items-start p-3.5 sm:p-5 rounded-[20px] sm:rounded-[24px] border border-opacity-30 transition-transform duration-300 hover:scale-[1.02] active:scale-[0.98] text-left group cursor-pointer ${action.bg}`}
                   >
-                    <div className={`w-14 h-14 rounded-full flex items-center justify-center mb-6 shadow-inner ${action.iconBg}`}>
+                    <div className={`w-11 h-11 sm:w-14 sm:h-14 rounded-full flex items-center justify-center mb-4 sm:mb-6 shadow-inner ${action.iconBg}`}>
                       {action.icon}
                     </div>
-                    <h4 className="font-bold text-[17px] text-white leading-tight mb-1">{action.title}</h4>
-                    <p className="text-[14px] text-white/50">{action.duration}</p>
+                    <h4 className="font-bold text-[15px] sm:text-[17px] text-white leading-tight mb-1">{action.title}</h4>
+                    <p className="text-xs sm:text-[14px] text-white/50">{action.duration}</p>
                   </button>
                 ))}
               </div>

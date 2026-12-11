@@ -4,59 +4,16 @@ import { supabase } from '@/src/lib/supabase';
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
+import GameBoundary, { GameLoading } from './components/ui/GameBoundary';
 import { Brain, Cpu, Paintbrush, TrendingUp, TrendingDown, ChevronLeft, ChevronRight, ChevronDown, Sparkles, Mail, Lock, User, ArrowLeft, LogOut, Flame, Zap, Target, Activity, Play, Lightbulb, Calculator, Trophy, Star, Grid, RotateCcw, Box, Puzzle, Search, Clock, Type, Shuffle, BookOpen, ListOrdered, Link, Check, CheckCircle, Copy, Bot, Home, Gamepad2, Sparkle, Settings, FileText, Shield, ShieldAlert, Eye, HelpCircle, Download, Trash2, MessageSquare, Sliders, Globe, X, Mic, Send, CircleDollarSign, Heart, Flag, Moon, Crown, Compass, Camera, Images, Edit2, Instagram, Gift, CreditCard, Building, Wallet, Smartphone, Award, MoreVertical, Bell, Gem, Dumbbell, Calendar, Rocket, Sword, Sun, Hexagon, Octagon, Diamond, Triangle, Infinity as InfinityIcon, Orbit, Atom, Filter, RefreshCcw, ScanFace, Cuboid, Route, Layers, Palette, Smile, Brush, Shapes, Repeat, Hash, Split } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { AreaChart, Area, LineChart, Line, XAxis, YAxis, ResponsiveContainer } from 'recharts';
 
-import QuickTestGame from '@/src/features/quickactions/components/QuickTestGame';
-import PlacementModeGame from '@/src/features/quickactions/components/PlacementModeGame';
-import MemorySprintGame from '@/src/features/quickactions/components/MemorySprintGame';
-import MathDrillGame from '@/src/features/quickactions/components/MathDrillGame';
-import SmartGame from '@/src/features/quickactions/components/SmartGame';
 import GameCarousel from '@/src/components/ui/GameCarousel';
-import MemoryGridGame from '@/src/features/memory/components/MemoryGridGame';
-import ReactionSpeedGame from '@/src/features/reaction/components/ReactionSpeedGame';
-import CardMatchGame from '@/src/features/memory/components/CardMatchGame';
-import SequenceRecallGame from '@/src/features/memory/components/SequenceRecallGame';
-import PatternRecallGame from '@/src/features/memory/components/PatternRecallGame';
-import ImageMemoryGame from '@/src/features/memory/components/ImageMemoryGame';
-import ColorMemoryGame from '@/src/features/memory/components/ColorMemoryGame';
-import NumberRecallGame from '@/src/features/memory/components/NumberRecallGame';
-import WordRecallGame from '@/src/features/memory/components/WordRecallGame';
-import OddOneOutGame from '@/src/features/logic/components/OddOneOutGame';
 import { OnboardingScreens } from '@/src/features/onboarding/components/OnboardingScreens';
 import { SplashAnimation } from '@/src/features/onboarding/components/SplashAnimation';
-import FocusTapGame from '@/src/features/reaction/components/FocusTapGame';
 import { AuthScreen } from "@/src/features/auth/components/AuthScreen";
-import ColorMatchFocusGame from '@/src/features/logic/components/ColorMatchFocusGame';
-import SlidingPuzzleGame from '@/src/features/logic/components/SlidingPuzzleGame';
-import PatternLogicGame from '@/src/features/logic/components/PatternLogicGame';
-import SequenceLogicGame from '@/src/features/logic/components/SequenceLogicGame';
-import SmartGridPuzzleGame from '@/src/features/logic/components/SmartGridPuzzleGame';
-import CubeRotationPuzzleGame from '@/src/features/logic/components/CubeRotationPuzzleGame';
-import PuzzleMatchGame from '@/src/features/logic/components/PuzzleMatchGame';
-import HiddenPatternPuzzleGame from '@/src/features/logic/components/HiddenPatternPuzzleGame';
-import MathSprintGame from '@/src/features/logic/components/MathSprintGame';
-import NumberComparisonGame from '@/src/features/logic/components/NumberComparisonGame';
-import EquationBuilderGame from '@/src/features/logic/components/EquationBuilderGame';
-import ReactionTapGame from '@/src/features/reaction/components/ReactionTapGame';
-import ColorReactionGame from '@/src/features/reaction/components/ColorReactionGame';
-import FastButtonGame from '@/src/features/reaction/components/FastButtonGame';
-import ReactionLightGame from '@/src/features/reaction/components/ReactionLightGame';
-import SpeedCircleGame from '@/src/features/reaction/components/SpeedCircleGame';
-import ReactionTimerGame from '@/src/features/reaction/components/ReactionTimerGame';
-import TapTheMovingDotGame from '@/src/features/reaction/components/TapTheMovingDotGame';
-import FlashTapGame from '@/src/features/reaction/components/FlashTapGame';
-import WordBuilderGame from '@/src/features/vocabulary/components/WordBuilderGame';
-import VocabularyMatchGame from '@/src/features/vocabulary/components/VocabularyMatchGame';
-import MissingLetterGame from '@/src/features/vocabulary/components/MissingLetterGame';
-import WordSearchGame from '@/src/features/vocabulary/components/WordSearchGame';
-import WordMemoryGame from '@/src/features/memory/components/WordMemoryGame';
-import WordSequenceGame from '@/src/features/vocabulary/components/WordSequenceGame';
-import WordSpeedGame from '@/src/features/vocabulary/components/WordSpeedGame';
-import VocabularyBuilderGame from '@/src/features/vocabulary/components/VocabularyBuilderGame';
-import DailyTraining from '@/src/features/training/components/DailyTraining';
 import KickOffQuest from '@/src/features/onboarding/components/KickOffQuest';
 import AiCoachView from './components/AiCoachView';
 import BrainScoreCard from './components/BrainScoreCard';
@@ -72,7 +29,10 @@ import AchievementsPage from './components/AchievementsPage';
 import FeedbackPage from './components/FeedbackPage';
 import LeaderboardPage from './components/LeaderboardPage';
 import { useLeaderboard } from './hooks/useLeaderboard';
-import { ChallengesPage } from './components/ChallengesPage';
+import { ChallengesPage, ChallengeSubView } from './components/ChallengesPage';
+import { useBrowserBackNavigation, NavSnapshot } from './hooks/useBrowserBackNavigation';
+import { getUnlockedAchievementsCount } from './lib/achievements';
+import { calculateBrainScore, calculateTotalXP, getLocalDateString } from './lib/stats';
 import ChallengesIcon from './components/ChallengesIcon';
 import UserAvatar from './components/UserAvatar';
 import { BrainBuddyAvatar, AVATAR_THEMES } from './components/BrainBuddyAvatar';
@@ -80,73 +40,118 @@ import { useProgress, GameSession } from './hooks/useProgress';
 import { t, Language } from './i18n';
 import CelebrationOverlay from '@/src/components/ui/CelebrationOverlay';
 
-import PatternRecognitionGame from '@/src/features/visual/components/PatternRecognitionGame';
-import MentalRotationGame from '@/src/features/visual/components/MentalRotationGame';
-import SpatialReasoningGame from '@/src/features/visual/components/SpatialReasoningGame';
-import SymmetryTestGame from '@/src/features/spatial/components/SymmetryTestGame';
-import BlockCountGame from '@/src/features/spatial/components/BlockCountGame';
-import PerfectPathGame from '@/src/features/spatial/components/PerfectPathGame';
-import LayerLogicGame from '@/src/features/spatial/components/LayerLogicGame';
 
-import SpotTheDifferenceGame from '@/src/features/observation/components/SpotTheDifferenceGame';
-import FindHiddenObjectGame from '@/src/features/observation/components/FindHiddenObjectGame';
-import VisualSearchGame from '@/src/features/observation/components/VisualSearchGame';
-import ShadowMatchGame from '@/src/features/observation/components/ShadowMatchGame';
-import FindIdenticalGame from '@/src/features/observation/components/FindIdenticalGame';
-import ShapeCountGame from '@/src/features/observation/components/ShapeCountGame';
-import ColorAnomalyGame from '@/src/features/observation/components/ColorAnomalyGame';
-import PlanningGame from '@/src/features/executive/components/PlanningGame';
-import DecisionMakingGame from '@/src/features/executive/components/DecisionMakingGame';
-import TaskSwitchingGame from '@/src/features/executive/components/TaskSwitchingGame';
-import RuleSorterGame from '@/src/features/executive/components/RuleSorterGame';
-import GoNoGoGame from '@/src/features/executive/components/GoNoGoGame';
-import SequencePlannerGame from '@/src/features/executive/components/SequencePlannerGame';
-import MemoryUpdaterGame from '@/src/features/executive/components/MemoryUpdaterGame';
-import PatternCreationGame from '@/src/features/creativity/components/PatternCreationGame';
-import CreativeThinkingGame from '@/src/features/creativity/components/CreativeThinkingGame';
-import PuzzleDesignGame from '@/src/features/creativity/components/PuzzleDesignGame';
-import ColorMixerGame from '@/src/features/creativity/components/ColorMixerGame';
-import EmojiStoryGame from '@/src/features/creativity/components/EmojiStoryGame';
-import PixelArtGame from '@/src/features/creativity/components/PixelArtGame';
-import ShapeBuilderGame from '@/src/features/creativity/components/ShapeBuilderGame';
-import DeductionMasterGame from './components/DeductionMasterGame';
-import TruthOrTrapGame from './components/TruthOrTrapGame';
-import MissingNumberGame from './components/MissingNumberGame';
-import SpeedTapGame from './components/SpeedTapGame';
-import StopAtRightTimeGame from './components/StopAtRightTimeGame';
-import ColorFinderGame from './components/ColorFinderGame';
-import SynonymChallengeGame from './components/SynonymChallengeGame';
-import ShapeCountingGame from './components/ShapeCountingGame';
-import ShapeMatchingGame from './components/ShapeMatchingGame';
-import FindTheNumberGame from './components/FindTheNumberGame';
-import CountTheObjectsGame from './components/CountTheObjectsGame';
-import PriorityMasterGame from './components/PriorityMasterGame';
-import RuleSwitchGame from './components/RuleSwitchGame';
-import CompleteTheDrawingGame from './components/CompleteTheDrawingGame';
-import CreativeConnectionsGame from './components/CreativeConnectionsGame';
-import NumberSequenceGame from './components/NumberSequenceGame';
-import ShapeSequenceGame from './components/ShapeSequenceGame';
-import MatchstickPuzzleGame from './components/MatchstickPuzzleGame';
-import WaterSortGame from './components/WaterSortGame';
-import FastNumberComparisonGame from './components/FastNumberComparisonGame';
-import QuickSymbolMatchGame from './components/QuickSymbolMatchGame';
-import SortByCategoryGame from './components/SortByCategoryGame';
-import OppositeAnswerGame from './components/OppositeAnswerGame';
-import PathFinderGame from './components/PathFinderGame';
-import BoxPusherGame from './components/BoxPusherGame';
-import BestChoiceGame from './components/BestChoiceGame';
-import RiskOrRewardGame from './components/RiskOrRewardGame';
-import NumberAndColorGame from './components/NumberAndColorGame';
-import DualTargetGame from './components/DualTargetGame';
-import MiniSudokuGame from './components/MiniSudokuGame';
-import NumberGridGame from './components/NumberGridGame';
-import SimpleMazeGame from './components/SimpleMazeGame';
-import FollowThePathGame from './components/FollowThePathGame';
-import KnowledgeQuizGame from './components/KnowledgeQuizGame';
-import TrueOrFalseGame from './components/TrueOrFalseGame';
 import usePWAInstall from './hooks/usePWAInstall';
 import PWAInstallPrompt from './components/PWAInstallPrompt';
 
+
+const QuickTestGame = lazy(() => import('@/src/features/quickactions/components/QuickTestGame'));
+const PlacementModeGame = lazy(() => import('@/src/features/quickactions/components/PlacementModeGame'));
+const MemorySprintGame = lazy(() => import('@/src/features/quickactions/components/MemorySprintGame'));
+const MathDrillGame = lazy(() => import('@/src/features/quickactions/components/MathDrillGame'));
+const SmartGame = lazy(() => import('@/src/features/quickactions/components/SmartGame'));
+const MemoryGridGame = lazy(() => import('@/src/features/memory/components/MemoryGridGame'));
+const ReactionSpeedGame = lazy(() => import('@/src/features/reaction/components/ReactionSpeedGame'));
+const CardMatchGame = lazy(() => import('@/src/features/memory/components/CardMatchGame'));
+const SequenceRecallGame = lazy(() => import('@/src/features/memory/components/SequenceRecallGame'));
+const PatternRecallGame = lazy(() => import('@/src/features/memory/components/PatternRecallGame'));
+const ImageMemoryGame = lazy(() => import('@/src/features/memory/components/ImageMemoryGame'));
+const ColorMemoryGame = lazy(() => import('@/src/features/memory/components/ColorMemoryGame'));
+const NumberRecallGame = lazy(() => import('@/src/features/memory/components/NumberRecallGame'));
+const WordRecallGame = lazy(() => import('@/src/features/memory/components/WordRecallGame'));
+const OddOneOutGame = lazy(() => import('@/src/features/logic/components/OddOneOutGame'));
+const FocusTapGame = lazy(() => import('@/src/features/reaction/components/FocusTapGame'));
+const ColorMatchFocusGame = lazy(() => import('@/src/features/logic/components/ColorMatchFocusGame'));
+const SlidingPuzzleGame = lazy(() => import('@/src/features/logic/components/SlidingPuzzleGame'));
+const PatternLogicGame = lazy(() => import('@/src/features/logic/components/PatternLogicGame'));
+const SequenceLogicGame = lazy(() => import('@/src/features/logic/components/SequenceLogicGame'));
+const SmartGridPuzzleGame = lazy(() => import('@/src/features/logic/components/SmartGridPuzzleGame'));
+const CubeRotationPuzzleGame = lazy(() => import('@/src/features/logic/components/CubeRotationPuzzleGame'));
+const PuzzleMatchGame = lazy(() => import('@/src/features/logic/components/PuzzleMatchGame'));
+const HiddenPatternPuzzleGame = lazy(() => import('@/src/features/logic/components/HiddenPatternPuzzleGame'));
+const MathSprintGame = lazy(() => import('@/src/features/logic/components/MathSprintGame'));
+const NumberComparisonGame = lazy(() => import('@/src/features/logic/components/NumberComparisonGame'));
+const EquationBuilderGame = lazy(() => import('@/src/features/logic/components/EquationBuilderGame'));
+const ReactionTapGame = lazy(() => import('@/src/features/reaction/components/ReactionTapGame'));
+const ColorReactionGame = lazy(() => import('@/src/features/reaction/components/ColorReactionGame'));
+const FastButtonGame = lazy(() => import('@/src/features/reaction/components/FastButtonGame'));
+const ReactionLightGame = lazy(() => import('@/src/features/reaction/components/ReactionLightGame'));
+const SpeedCircleGame = lazy(() => import('@/src/features/reaction/components/SpeedCircleGame'));
+const ReactionTimerGame = lazy(() => import('@/src/features/reaction/components/ReactionTimerGame'));
+const TapTheMovingDotGame = lazy(() => import('@/src/features/reaction/components/TapTheMovingDotGame'));
+const FlashTapGame = lazy(() => import('@/src/features/reaction/components/FlashTapGame'));
+const WordBuilderGame = lazy(() => import('@/src/features/vocabulary/components/WordBuilderGame'));
+const VocabularyMatchGame = lazy(() => import('@/src/features/vocabulary/components/VocabularyMatchGame'));
+const MissingLetterGame = lazy(() => import('@/src/features/vocabulary/components/MissingLetterGame'));
+const WordSearchGame = lazy(() => import('@/src/features/vocabulary/components/WordSearchGame'));
+const WordMemoryGame = lazy(() => import('@/src/features/memory/components/WordMemoryGame'));
+const WordSequenceGame = lazy(() => import('@/src/features/vocabulary/components/WordSequenceGame'));
+const WordSpeedGame = lazy(() => import('@/src/features/vocabulary/components/WordSpeedGame'));
+const VocabularyBuilderGame = lazy(() => import('@/src/features/vocabulary/components/VocabularyBuilderGame'));
+const DailyTraining = lazy(() => import('@/src/features/training/components/DailyTraining'));
+const PatternRecognitionGame = lazy(() => import('@/src/features/visual/components/PatternRecognitionGame'));
+const MentalRotationGame = lazy(() => import('@/src/features/visual/components/MentalRotationGame'));
+const SpatialReasoningGame = lazy(() => import('@/src/features/visual/components/SpatialReasoningGame'));
+const SymmetryTestGame = lazy(() => import('@/src/features/spatial/components/SymmetryTestGame'));
+const BlockCountGame = lazy(() => import('@/src/features/spatial/components/BlockCountGame'));
+const PerfectPathGame = lazy(() => import('@/src/features/spatial/components/PerfectPathGame'));
+const LayerLogicGame = lazy(() => import('@/src/features/spatial/components/LayerLogicGame'));
+const SpotTheDifferenceGame = lazy(() => import('@/src/features/observation/components/SpotTheDifferenceGame'));
+const FindHiddenObjectGame = lazy(() => import('@/src/features/observation/components/FindHiddenObjectGame'));
+const VisualSearchGame = lazy(() => import('@/src/features/observation/components/VisualSearchGame'));
+const ShadowMatchGame = lazy(() => import('@/src/features/observation/components/ShadowMatchGame'));
+const FindIdenticalGame = lazy(() => import('@/src/features/observation/components/FindIdenticalGame'));
+const ShapeCountGame = lazy(() => import('@/src/features/observation/components/ShapeCountGame'));
+const ColorAnomalyGame = lazy(() => import('@/src/features/observation/components/ColorAnomalyGame'));
+const PlanningGame = lazy(() => import('@/src/features/executive/components/PlanningGame'));
+const DecisionMakingGame = lazy(() => import('@/src/features/executive/components/DecisionMakingGame'));
+const TaskSwitchingGame = lazy(() => import('@/src/features/executive/components/TaskSwitchingGame'));
+const RuleSorterGame = lazy(() => import('@/src/features/executive/components/RuleSorterGame'));
+const GoNoGoGame = lazy(() => import('@/src/features/executive/components/GoNoGoGame'));
+const SequencePlannerGame = lazy(() => import('@/src/features/executive/components/SequencePlannerGame'));
+const MemoryUpdaterGame = lazy(() => import('@/src/features/executive/components/MemoryUpdaterGame'));
+const PatternCreationGame = lazy(() => import('@/src/features/creativity/components/PatternCreationGame'));
+const CreativeThinkingGame = lazy(() => import('@/src/features/creativity/components/CreativeThinkingGame'));
+const PuzzleDesignGame = lazy(() => import('@/src/features/creativity/components/PuzzleDesignGame'));
+const ColorMixerGame = lazy(() => import('@/src/features/creativity/components/ColorMixerGame'));
+const EmojiStoryGame = lazy(() => import('@/src/features/creativity/components/EmojiStoryGame'));
+const PixelArtGame = lazy(() => import('@/src/features/creativity/components/PixelArtGame'));
+const ShapeBuilderGame = lazy(() => import('@/src/features/creativity/components/ShapeBuilderGame'));
+const DeductionMasterGame = lazy(() => import('./components/DeductionMasterGame'));
+const TruthOrTrapGame = lazy(() => import('./components/TruthOrTrapGame'));
+const MissingNumberGame = lazy(() => import('./components/MissingNumberGame'));
+const SpeedTapGame = lazy(() => import('./components/SpeedTapGame'));
+const StopAtRightTimeGame = lazy(() => import('./components/StopAtRightTimeGame'));
+const ColorFinderGame = lazy(() => import('./components/ColorFinderGame'));
+const SynonymChallengeGame = lazy(() => import('./components/SynonymChallengeGame'));
+const ShapeCountingGame = lazy(() => import('./components/ShapeCountingGame'));
+const ShapeMatchingGame = lazy(() => import('./components/ShapeMatchingGame'));
+const FindTheNumberGame = lazy(() => import('./components/FindTheNumberGame'));
+const CountTheObjectsGame = lazy(() => import('./components/CountTheObjectsGame'));
+const PriorityMasterGame = lazy(() => import('./components/PriorityMasterGame'));
+const RuleSwitchGame = lazy(() => import('./components/RuleSwitchGame'));
+const CompleteTheDrawingGame = lazy(() => import('./components/CompleteTheDrawingGame'));
+const CreativeConnectionsGame = lazy(() => import('./components/CreativeConnectionsGame'));
+const NumberSequenceGame = lazy(() => import('./components/NumberSequenceGame'));
+const ShapeSequenceGame = lazy(() => import('./components/ShapeSequenceGame'));
+const MatchstickPuzzleGame = lazy(() => import('./components/MatchstickPuzzleGame'));
+const WaterSortGame = lazy(() => import('./components/WaterSortGame'));
+const FastNumberComparisonGame = lazy(() => import('./components/FastNumberComparisonGame'));
+const QuickSymbolMatchGame = lazy(() => import('./components/QuickSymbolMatchGame'));
+const SortByCategoryGame = lazy(() => import('./components/SortByCategoryGame'));
+const OppositeAnswerGame = lazy(() => import('./components/OppositeAnswerGame'));
+const PathFinderGame = lazy(() => import('./components/PathFinderGame'));
+const BoxPusherGame = lazy(() => import('./components/BoxPusherGame'));
+const BestChoiceGame = lazy(() => import('./components/BestChoiceGame'));
+const RiskOrRewardGame = lazy(() => import('./components/RiskOrRewardGame'));
+const NumberAndColorGame = lazy(() => import('./components/NumberAndColorGame'));
+const DualTargetGame = lazy(() => import('./components/DualTargetGame'));
+const MiniSudokuGame = lazy(() => import('./components/MiniSudokuGame'));
+const NumberGridGame = lazy(() => import('./components/NumberGridGame'));
+const SimpleMazeGame = lazy(() => import('./components/SimpleMazeGame'));
+const FollowThePathGame = lazy(() => import('./components/FollowThePathGame'));
+const KnowledgeQuizGame = lazy(() => import('./components/KnowledgeQuizGame'));
+const TrueOrFalseGame = lazy(() => import('./components/TrueOrFalseGame'));
 
 const mapNodesBase = [
   { id: 25, title: 'Infinite', xp: '106000', maxXP: '1000000', x: 240, y: 150, icon: Atom, color: '#f43f5e', labelColor: '#fb7185', labelPos: 'left' },
@@ -350,7 +355,7 @@ export const allGames = [
   { id: 'color-mixer', title: 'Color Mixer', category: 'Creativity', description: 'Mix colors precisely', icon: <Palette className="w-8 h-8 text-rose-400" />, color: 'bg-rose-500/10', border: 'border-rose-500/20' },
   { id: 'emoji-story', title: 'Emoji Story', category: 'Creativity', description: 'Tell story via emoji', icon: <Smile className="w-8 h-8 text-yellow-400" />, color: 'bg-yellow-500/10', border: 'border-yellow-500/20' },
   { id: 'pixel-art', title: 'Pixel Art', category: 'Creativity', description: 'Draw pixel creations', icon: <Brush className="w-8 h-8 text-indigo-400" />, color: 'bg-indigo-500/10', border: 'border-indigo-500/20' },
-  { id: 'shape-builder', title: 'Shape Builder', category: 'Creativity', description: 'Combine basic shapes', icon: <Shapes className="w-8 h-8 text-green-400" />, color: 'bg-green-500/10', border: 'border-green-500/20', isPremium: true },,
+  { id: 'shape-builder', title: 'Shape Builder', category: 'Creativity', description: 'Combine basic shapes', icon: <Shapes className="w-8 h-8 text-green-400" />, color: 'bg-green-500/10', border: 'border-green-500/20', isPremium: true },
   // Additional Auditory Memory & Multitasking & Strategy Games
   { id: 'tone-sequence', title: 'Tone Sequence', category: 'Auditory Memory', description: 'Remember sound sequences', icon: <Activity className="w-8 h-8 text-purple-400" />, color: 'bg-purple-500/10', border: 'border-purple-500/20', isPremium: true },
   { id: 'audio-recall', title: 'Audio Recall', category: 'Auditory Memory', description: 'Recall acoustic cues', icon: <Mic className="w-8 h-8 text-cyan-400" />, color: 'bg-cyan-500/10', border: 'border-cyan-500/20' },
@@ -574,6 +579,9 @@ export default function App() {
   }, []);
   const [authMode, setAuthMode] = useState<'select' | 'login' | 'signup'>('select');
   const [currentTab, setCurrentTab] = useState<'home' | 'games' | 'coach' | 'stats' | 'profile' | 'challenges'>('home');
+  const [challengesSubView, setChallengesSubView] = useState<ChallengeSubView>('hub');
+  const [aiCoachMode, setAiCoachMode] = useState<'suggestions' | 'chat'>('suggestions');
+  const [isQuickActionsAllOpen, setIsQuickActionsAllOpen] = useState(false);
   const [activeCategoryFilter, setActiveCategoryFilter] = useState<string>('All');
   const [activeGameDetails, setActiveGameDetails] = useState<string | null>(null);
   const [activeGame, setActiveGame] = useState<string | null>(null);
@@ -582,7 +590,7 @@ export default function App() {
 
   const handleGameCompleteWrapper = (session: Omit<GameSession, 'id' | 'timestamp'>) => {
     const prevDate = stats.lastPlayedDate;
-    const today = new Date().toISOString().split('T')[0];
+    const today = getLocalDateString();
     const isNewStreak = prevDate !== today;
 
     recordGame({
@@ -615,7 +623,15 @@ export default function App() {
     setActiveGameDetails(gameId);
   };
 
-  const [likedGames, setLikedGames] = useState<string[]>([]);
+  const [likedGames, setLikedGames] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem('brainova_liked_games');
+      const parsed = saved ? JSON.parse(saved) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  });
   const [searchQuery, setSearchQuery] = useState('');
   const [profileTab, setProfileTab] = useState<'performance' | 'achievements'>('performance');
   const [activityDuration, setActivityDuration] = useState<'daily'|'monthly'|'yearly'>('daily');
@@ -785,7 +801,7 @@ export default function App() {
     setIsEditNameOpen(false);
   };
   
-  const { stats, sessions, recordGame } = useProgress();
+  const { stats, sessions, recordGame, awardBonus, isProgressReady, progressError, retryProgress } = useProgress();
   const { entries, currentUserId, loading } = useLeaderboard();
   
   const actualUserRank = entries.findIndex(e => e.id === currentUserId) + 1;
@@ -801,15 +817,15 @@ export default function App() {
     return { level: 6, rank: 'MASTER', filled: 5, partial: false };
   };
 
-  const getUnlockedCount = () => {
-    let count = 0;
-    if (stats.totalGamesPlayed > 0) count++;
-    if (stats.longestStreak >= 7) count++;
-    if (stats.highScores?.focus >= 80) count++;
-    if (stats.totalGamesPlayed > 5) count++;
-    return count;
-  };
-  const unlockedAchievementsCount = getUnlockedCount();
+  const unlockedAchievementsCount = getUnlockedAchievementsCount(stats, sessions);
+
+  const categoryCounts = React.useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const game of allGames) {
+      counts[game.category] = (counts[game.category] || 0) + 1;
+    }
+    return counts;
+  }, []);
   const CategoryScoreCard = ({ title, score, icon: Icon, iconColor, iconBgColor, barColor }: any) => {
     const { level, rank, filled, partial } = getCategoryRank(score);
     
@@ -901,13 +917,13 @@ export default function App() {
         const d = new Date(dNow.getTime() - i * 24 * 60 * 60 * 1000);
         days.push({
           label: d.toLocaleDateString('en-US', { weekday: 'short' }),
-          dateString: d.toISOString().split('T')[0],
+          dateString: getLocalDateString(d),
           xp: 0
         });
       }
       
       sessions.forEach(s => {
-        const sDate = new Date(s.timestamp).toISOString().split('T')[0];
+        const sDate = getLocalDateString(new Date(s.timestamp));
         const dayMatch = days.find(d => d.dateString === sDate);
         if (dayMatch) {
           dayMatch.xp += s.score;
@@ -964,9 +980,7 @@ export default function App() {
   };
 
   const currentLpi = {
-    overall: Math.round(
-      (Object.values(stats.highScores) as number[]).reduce((sum, score) => sum + (score || 0), 0) / 10
-    ) || 0,
+    overall: calculateBrainScore(stats.highScores),
     speed: stats.highScores.speed || 0,
     memory: stats.highScores.memory || 0,
     focus: stats.highScores.focus || 0,
@@ -993,7 +1007,52 @@ export default function App() {
   };
   const completedMissionsCount = getTodayCompletedMissions();
 
-  const totalXP = sessions.reduce((acc, curr) => acc + curr.score, 0);
+  const totalXP = calculateTotalXP(stats, sessions);
+
+  const liveLeaderboardEntries = React.useMemo(() => {
+    if (!currentUserId || !isProgressReady) return entries;
+    let found = false;
+    const updated = entries.map((entry) => {
+      if (entry.id !== currentUserId) return entry;
+      found = true;
+      return { ...entry, xp: Math.max(entry.xp, totalXP) };
+    });
+    if (!found) {
+      return updated;
+    }
+    return [...updated].sort((a, b) => b.xp - a.xp || a.name.localeCompare(b.name));
+  }, [entries, currentUserId, isProgressReady, totalXP]);
+
+  const liveUserRank = liveLeaderboardEntries.findIndex(e => e.id === currentUserId) + 1;
+  const liveDisplayRank = liveUserRank > 0 ? liveUserRank : displayRank;
+
+  const novaAdvice = React.useMemo(() => {
+    const labelMap: Record<string, string> = {
+      memory: 'Memory',
+      focus: 'Focus',
+      logic: 'Logic',
+      math: 'Math',
+      speed: 'Reaction Speed',
+      language: 'Language',
+      visual: 'Visual & Spatial',
+      observation: 'Observation',
+      executive: 'Executive Function',
+      creativity: 'Creativity',
+    };
+    const entriesList = Object.entries(stats.highScores || {}) as [string, number][];
+    const nonZero = entriesList.filter(([, v]) => (v || 0) > 0);
+    if (nonZero.length === 0) {
+      return 'Complete your first workout or challenge to unlock personalized cognitive strengths and focus recommendations.';
+    }
+    const sortedDesc = [...nonZero].sort((a, b) => b[1] - a[1]);
+    const sortedAsc = [...entriesList].sort((a, b) => (a[1] || 0) - (b[1] || 0));
+    const strongest = labelMap[sortedDesc[0][0]] || sortedDesc[0][0];
+    const weakest = labelMap[sortedAsc[0][0]] || sortedAsc[0][0];
+    if (sortedDesc[0][0] === sortedAsc[0][0]) {
+      return `Your ${strongest} score (${sortedDesc[0][1]}) is off to a great start. Try another category to build a balanced cognitive profile.`;
+    }
+    return `Your ${strongest} score (${sortedDesc[0][1]}) leads your profile, while ${weakest} (${sortedAsc[0][1] || 0}) has the most room to grow this week.`;
+  }, [stats.highScores]);
 
   const levelThresholds = [
     { level: 1, title: 'Beginner', maxXP: 50 },
@@ -1134,11 +1193,17 @@ export default function App() {
   }, []);
 
   const toggleLikedGame = (gameId: string) => {
-    setLikedGames(prev => 
-      prev.includes(gameId) 
+    setLikedGames(prev => {
+      const next = prev.includes(gameId)
         ? prev.filter(id => id !== gameId)
-        : [...prev, gameId]
-    );
+        : [...prev, gameId];
+      try {
+        localStorage.setItem('brainova_liked_games', JSON.stringify(next));
+      } catch {
+        // Ignore storage quota issues
+      }
+      return next;
+    });
   };
 
   // Format weekly performance for the chart
@@ -1147,7 +1212,7 @@ export default function App() {
     const dNow = new Date();
     for (let i = 6; i >= 0; i--) {
       const d = new Date(dNow.getTime() - i * 24 * 60 * 60 * 1000);
-      const dateStr = d.toISOString().split('T')[0];
+      const dateStr = getLocalDateString(d);
       const perf = stats.weeklyPerformance.find(p => p.date === dateStr);
       days.push({
         day: d.toLocaleDateString('en-US', { weekday: 'short' }),
@@ -1174,6 +1239,118 @@ export default function App() {
     }
   };
 
+  const navSnapshot: NavSnapshot = {
+    __brainovaNav: true,
+    authView: isLoggedIn
+      ? 'app'
+      : onboardingStep > 0
+        ? `onboarding:${onboardingStep}`
+        : isCompleted
+          ? 'auth'
+          : 'language',
+    currentTab,
+    activeGameDetails,
+    activeGame,
+    gameSource,
+    challengesSubView,
+    aiCoachMode,
+    isQuickActionsAllOpen,
+    isAiAnalysisOpen,
+    isPremiumSubscriptionOpen,
+    isPersonalizedPlanOpen,
+    isFeedbackOpen,
+    isAchievementsOpen,
+    isLeaderboardOpen,
+    isTrainingHistoryOpen,
+    isXpRoadmapOpen,
+    isLpiModalOpen,
+    isStarredGamesOpen,
+    isMyInfoOpen,
+    isAddNewGamesOpen,
+    isRewardsHistoryOpen,
+    isAccountOpen,
+    isProfileSettingsOpen,
+    isNotificationsOpen,
+    selectedNotificationId: selectedNotification?.id || null,
+    isLanguageModalOpen,
+    isModeModalOpen,
+    isEditNameOpen,
+    isPhotoOptionsOpen,
+    isAdminPanelOpen,
+    isDeleteAccountPromptOpen,
+    isPlanGeneratorOpen,
+    isCheckoutModalOpen,
+    isPaymentModalOpen,
+    isSubscriptionModalOpen,
+    isProModalOpen,
+    hasCelebration: Boolean(celebrationData),
+    showLevelUpPopup,
+  };
+
+  useBrowserBackNavigation({
+    enabled: authReady && !showSplash,
+    isLoggedIn,
+    isTransitioning: Boolean(transitioningGame),
+    snapshot: navSnapshot,
+    applySnapshot: (snap) => {
+      if (!isLoggedIn && snap.authView !== 'app') {
+        if (snap.authView.startsWith('onboarding:')) {
+          const step = parseInt(snap.authView.split(':')[1] || '1', 10);
+          setOnboardingStep(Number.isFinite(step) ? step : 1);
+          setIsCompleted(true);
+        } else if (snap.authView === 'auth') {
+          setOnboardingStep(0);
+          setIsCompleted(true);
+        } else {
+          setOnboardingStep(0);
+          setIsCompleted(false);
+        }
+      }
+
+      setCurrentTab(snap.currentTab);
+      setActiveGameDetails(snap.activeGameDetails);
+      setActiveGame(snap.activeGame);
+      setGameSource(snap.gameSource);
+      setChallengesSubView(snap.challengesSubView);
+      setAiCoachMode(snap.aiCoachMode);
+      setIsQuickActionsAllOpen(snap.isQuickActionsAllOpen);
+      setIsAiAnalysisOpen(snap.isAiAnalysisOpen);
+      setIsPremiumSubscriptionOpen(snap.isPremiumSubscriptionOpen);
+      setIsPersonalizedPlanOpen(snap.isPersonalizedPlanOpen);
+      setIsFeedbackOpen(snap.isFeedbackOpen);
+      setIsAchievementsOpen(snap.isAchievementsOpen);
+      setIsLeaderboardOpen(snap.isLeaderboardOpen);
+      setIsTrainingHistoryOpen(snap.isTrainingHistoryOpen);
+      setIsXpRoadmapOpen(snap.isXpRoadmapOpen);
+      setIsLpiModalOpen(snap.isLpiModalOpen);
+      setIsStarredGamesOpen(snap.isStarredGamesOpen);
+      setIsMyInfoOpen(snap.isMyInfoOpen);
+      setIsAddNewGamesOpen(snap.isAddNewGamesOpen);
+      setIsRewardsHistoryOpen(snap.isRewardsHistoryOpen);
+      setIsAccountOpen(snap.isAccountOpen);
+      setIsProfileSettingsOpen(snap.isProfileSettingsOpen);
+      setIsNotificationsOpen(snap.isNotificationsOpen);
+      setSelectedNotification(
+        snap.selectedNotificationId
+          ? notifications.find((n) => n.id === snap.selectedNotificationId) || null
+          : null
+      );
+      setIsLanguageModalOpen(snap.isLanguageModalOpen);
+      setIsModeModalOpen(snap.isModeModalOpen);
+      setIsEditNameOpen(snap.isEditNameOpen);
+      setIsPhotoOptionsOpen(snap.isPhotoOptionsOpen);
+      setIsAdminPanelOpen(snap.isAdminPanelOpen);
+      setIsDeleteAccountPromptOpen(snap.isDeleteAccountPromptOpen);
+      setIsPlanGeneratorOpen(snap.isPlanGeneratorOpen);
+      setIsCheckoutModalOpen(snap.isCheckoutModalOpen);
+      setIsPaymentModalOpen(snap.isPaymentModalOpen);
+      setIsSubscriptionModalOpen(snap.isSubscriptionModalOpen);
+      setIsProModalOpen(snap.isProModalOpen);
+      if (!snap.hasCelebration) setCelebrationData(null);
+      setShowLevelUpPopup(snap.showLevelUpPopup);
+    },
+  });
+
   if (showSplash) {
     return (
       <div className="min-h-screen bg-[#0a0a0f] text-white flex flex-col items-center justify-center relative overflow-hidden">
@@ -1187,6 +1364,18 @@ export default function App() {
       <div className="min-h-screen bg-[#0a0a0c] text-white flex items-center justify-center font-sans">
         <div className="text-sm text-white/60">Checking your session...</div>
       </div>
+    );
+  }
+  if (isLoggedIn && !isProgressReady) {
+    return (
+      <main className="min-h-[100dvh] bg-[#0a0a0c] text-white flex items-center justify-center px-6">
+        <div className="max-w-sm text-center" role={progressError ? 'alert' : 'status'}>
+          <Brain className="w-12 h-12 mx-auto mb-5 text-indigo-400" aria-hidden="true" />
+          <h1 className="text-xl font-bold mb-3">{progressError ? 'Let’s reconnect to your progress' : 'Loading your progress'}</h1>
+          <p className="text-sm text-white/60 leading-relaxed">{progressError || 'Getting your scores, streaks, and training history ready.'}</p>
+          {progressError && <button onClick={retryProgress} className="mt-6 rounded-2xl bg-indigo-500 px-6 py-3 font-semibold hover:bg-indigo-400 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-300">Try again</button>}
+        </div>
+      </main>
     );
   }
   if (isAiAnalysisOpen) {
@@ -1235,7 +1424,7 @@ export default function App() {
   if (isAchievementsOpen) {
     return (
       <div className="flex flex-col h-[100dvh] bg-[#0a0a0c] font-sans text-white relative overflow-hidden" style={getModeStyles()}>
-        <AchievementsPage onBack={() => setIsAchievementsOpen(false)} stats={stats} />
+        <AchievementsPage onBack={() => setIsAchievementsOpen(false)} stats={stats} sessions={sessions} />
       </div>
     );
   }
@@ -1246,7 +1435,7 @@ export default function App() {
         <LeaderboardPage 
           onBack={() => setIsLeaderboardOpen(false)} 
           profileName={profileName} 
-          entries={entries}
+          entries={liveLeaderboardEntries}
           loading={loading}
           currentUserId={currentUserId}
         />
@@ -1288,6 +1477,8 @@ export default function App() {
   if (isLoggedIn) {
     return (
       <GameContext.Provider value={{ gameId: activeGame, stats: activeGame ? getGameStats(activeGame) : { bestScore: 0, avgScore: 0, accuracy: '0%' } }}>
+        <GameBoundary key={activeGame || 'dashboard'} onBack={() => { setActiveGame(null); setGameSource(null); setCurrentTab('games'); }}>
+        <Suspense fallback={<GameLoading onBack={() => { setActiveGame(null); setGameSource(null); setCurrentTab('games'); }} />}>
         <div className="flex flex-col h-[100dvh] bg-[#0a0a0c] font-sans text-white relative overflow-hidden" style={getModeStyles()}>
           
           {activeGame === 'todays-mission' ? (
@@ -1961,7 +2152,120 @@ export default function App() {
               onBack={handleBackFromGame} 
               onGameComplete={(score, maxLevel) => handleGameCompleteWrapper({ gameType: 'language', score, difficulty: 'normal', maxLevel })}
             />
-) : activeGame === 'daily-training' ? (
+          ) : activeGame === 'memory-tiles' || activeGame === 'memory-matrix' || activeGame === 'object-position' ? (
+            <MemoryGridGame difficulty={gameDifficulty}
+              onBack={handleBackFromGame}
+              onGameComplete={(score, maxLevel) => handleGameCompleteWrapper({ gameType: 'memory', score, difficulty: gameDifficulty, maxLevel })}
+            />
+          ) : activeGame === 'memory-flip' || activeGame === 'symbol-match' ? (
+            <CardMatchGame difficulty={gameDifficulty}
+              onBack={handleBackFromGame}
+              onGameComplete={(score, maxLevel) => handleGameCompleteWrapper({ gameType: 'memory', score, difficulty: gameDifficulty, maxLevel })}
+            />
+          ) : activeGame === 'flash-memory' || activeGame === 'fast-recall' || activeGame === 'speed-memory' || activeGame === 'picture-recall' ? (
+            <ImageMemoryGame difficulty={gameDifficulty}
+              onBack={handleBackFromGame}
+              onGameComplete={(score, maxLevel) => handleGameCompleteWrapper({ gameType: 'memory', score, difficulty: gameDifficulty, maxLevel })}
+            />
+          ) : activeGame === 'number-pattern' ? (
+            <NumberRecallGame difficulty={gameDifficulty}
+              onBack={handleBackFromGame}
+              onGameComplete={(score, maxLevel) => handleGameCompleteWrapper({ gameType: 'memory', score, difficulty: gameDifficulty, maxLevel })}
+            />
+          ) : activeGame === 'sound-memory' || activeGame === 'tone-sequence' || activeGame === 'audio-recall' ? (
+            <SequenceRecallGame difficulty={gameDifficulty}
+              onBack={handleBackFromGame}
+              onGameComplete={(score, maxLevel) => handleGameCompleteWrapper({ gameType: 'memory', score, difficulty: gameDifficulty, maxLevel })}
+            />
+          ) : activeGame === 'memory-path' || activeGame === 'focus-lines' ? (
+            <FollowThePathGame
+              onBack={handleBackFromGame}
+              onGameComplete={(score, maxLevel) => handleGameCompleteWrapper({ gameType: 'focus', score, difficulty: gameDifficulty, maxLevel })}
+            />
+          ) : activeGame === 'find-different-shape' ? (
+            <OddOneOutGame difficulty={gameDifficulty}
+              onBack={handleBackFromGame}
+              onGameComplete={(score, maxLevel) => handleGameCompleteWrapper({ gameType: 'focus', score, difficulty: gameDifficulty, maxLevel })}
+            />
+          ) : activeGame === 'attention-grid' || activeGame === 'distraction-filter' || activeGame === 'target-finder' ? (
+            <VisualSearchGame difficulty={gameDifficulty}
+              onBack={handleBackFromGame}
+              onGameComplete={(score, maxLevel) => handleGameCompleteWrapper({ gameType: 'focus', score, difficulty: gameDifficulty, maxLevel })}
+            />
+          ) : activeGame === 'focus-circle' || activeGame === 'moving-target-tap' || activeGame === 'multi-object-tracking' ? (
+            <TapTheMovingDotGame difficulty={gameDifficulty}
+              onBack={handleBackFromGame}
+              onGameComplete={(score, reactionTime) => handleGameCompleteWrapper({ gameType: 'focus', score, difficulty: gameDifficulty, reactionTime })}
+            />
+          ) : activeGame === 'quick-select' ? (
+            <QuickSymbolMatchGame
+              onBack={handleBackFromGame}
+              onGameComplete={(score, maxLevel, accuracy) => handleGameCompleteWrapper({ gameType: 'speed', score, difficulty: gameDifficulty, maxLevel, accuracy })}
+            />
+          ) : activeGame === 'block-puzzle' || activeGame === 'brain-blocks' || activeGame === 'puzzle-grid' || activeGame === 'grid-logic' ? (
+            <SmartGridPuzzleGame difficulty={gameDifficulty}
+              onBack={handleBackFromGame}
+              onGameComplete={(score, maxLevel) => handleGameCompleteWrapper({ gameType: 'logic', score, difficulty: gameDifficulty, maxLevel })}
+            />
+          ) : activeGame === 'shape-fit' || activeGame === 'rotate-puzzle' ? (
+            <CubeRotationPuzzleGame difficulty={gameDifficulty}
+              onBack={handleBackFromGame}
+              onGameComplete={(score, maxLevel) => handleGameCompleteWrapper({ gameType: 'visual', score, difficulty: gameDifficulty, maxLevel })}
+            />
+          ) : activeGame === 'number-puzzle' || activeGame === 'math-grid' ? (
+            <NumberGridGame
+              onBack={handleBackFromGame}
+              onGameComplete={(score, maxLevel) => handleGameCompleteWrapper({ gameType: 'math', score, difficulty: gameDifficulty, maxLevel })}
+            />
+          ) : activeGame === 'maze-solver' || activeGame === 'logic-path' || activeGame === 'connect-lines' ? (
+            <SimpleMazeGame
+              onBack={handleBackFromGame}
+              onGameComplete={(score, maxLevel) => handleGameCompleteWrapper({ gameType: 'logic', score, difficulty: gameDifficulty, maxLevel })}
+            />
+          ) : activeGame === 'pattern-builder' || activeGame === 'shape-logic' ? (
+            <PatternLogicGame difficulty={gameDifficulty}
+              onBack={handleBackFromGame}
+              onGameComplete={(score, maxLevel) => handleGameCompleteWrapper({ gameType: 'logic', score, difficulty: gameDifficulty, maxLevel })}
+            />
+          ) : activeGame === 'strategy-quest' ? (
+            <PlanningGame difficulty={gameDifficulty}
+              onBack={handleBackFromGame}
+              onGameComplete={(score, maxLevel) => handleGameCompleteWrapper({ gameType: 'executive', score, difficulty: gameDifficulty, maxLevel })}
+            />
+          ) : activeGame === 'arithmetic-race' || activeGame === 'speed-calculation' || activeGame === 'math-duel' ? (
+            <MathSprintGame difficulty={gameDifficulty}
+              operation="mixed"
+              title="Speed Math"
+              description="Solve arithmetic questions quickly and accurately."
+              onBack={handleBackFromGame}
+              onGameComplete={(score, maxLevel) => handleGameCompleteWrapper({ gameType: 'math', score, difficulty: gameDifficulty, maxLevel })}
+            />
+          ) : activeGame === 'math-sequence' ? (
+            <NumberSequenceGame
+              onBack={handleBackFromGame}
+              onGameComplete={(score, maxLevel, accuracy) => handleGameCompleteWrapper({ gameType: 'math', score, difficulty: gameDifficulty, maxLevel, accuracy })}
+            />
+          ) : activeGame === 'calculation-memory' ? (
+            <EquationBuilderGame difficulty={gameDifficulty}
+              onBack={handleBackFromGame}
+              onGameComplete={(score, maxLevel) => handleGameCompleteWrapper({ gameType: 'math', score, difficulty: gameDifficulty, maxLevel })}
+            />
+          ) : activeGame === 'dual-task' ? (
+            <DualTargetGame
+              onBack={handleBackFromGame}
+              onGameComplete={(score, maxLevel, accuracy) => handleGameCompleteWrapper({ gameType: 'executive', score, difficulty: gameDifficulty, maxLevel, accuracy })}
+            />
+          ) : activeGame === 'risk-assessment' ? (
+            <RiskOrRewardGame
+              onBack={handleBackFromGame}
+              onGameComplete={(score, maxLevel) => handleGameCompleteWrapper({ gameType: 'executive', score, difficulty: gameDifficulty, maxLevel })}
+            />
+          ) : activeGame === 'set-shifter' ? (
+            <RuleSwitchGame
+              onBack={handleBackFromGame}
+              onGameComplete={(score, maxLevel) => handleGameCompleteWrapper({ gameType: 'executive', score, difficulty: gameDifficulty, maxLevel })}
+            />
+          ) : activeGame === 'daily-training' ? (
             <DailyTraining 
               onBack={handleBackFromGame} 
             />
@@ -1982,36 +2286,36 @@ export default function App() {
           ) : (
             <>
               {/* Main Content Area */}
-              <div className="flex-1 overflow-y-auto hide-scrollbar pb-24 relative">
-                {/* Global Header Actions (Mobile-Optimized Clean Stats Pills) */}
+              <div className="flex-1 overflow-y-auto overflow-x-hidden hide-scrollbar pb-[calc(5.25rem+env(safe-area-inset-bottom))] sm:pb-24 relative">
+                {/* Global Header Actions (Unified Mobile/Tablet/Desktop Stats Bar) */}
                 {currentTab !== 'profile' && (
-                  <div className="px-5 pt-12 pb-2 sticky top-0 bg-[#07090e]/95 backdrop-blur-md z-30 border-b border-white/[0.04]">
-                    <div className="flex justify-between items-center w-full max-w-md mx-auto">
+                  <div className="pt-[max(0.75rem,env(safe-area-inset-top))] pb-2.5 sticky top-0 bg-[#07090e]/95 backdrop-blur-md z-30 border-b border-white/[0.04]">
+                    <div className="flex justify-between items-center w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 gap-2">
                       <button 
                         onClick={() => setIsTrainingHistoryOpen(true)}
-                        className="flex items-center gap-2 bg-[#1a120b] border border-[#cc5500]/60 px-3.5 py-1.5 rounded-full hover:bg-[#2a1b12] transition-colors cursor-pointer shadow-sm active:scale-95"
+                        className="flex items-center gap-1.5 sm:gap-2 bg-[#1a120b] border border-[#cc5500]/60 px-3 sm:px-3.5 py-1.5 rounded-full hover:bg-[#2a1b12] transition-colors cursor-pointer shadow-sm active:scale-95"
                         title="Daily Streak"
                       >
                         <Flame className="w-4 h-4 text-[#ff7a00]" strokeWidth={2.5} />
-                        <span className="text-white font-bold text-sm">{stats.dailyStreak}</span>
+                        <span className="text-white font-bold text-xs sm:text-sm">{stats.dailyStreak}</span>
                       </button>
                       <button 
                         onClick={() => setIsLpiModalOpen(true)}
-                        className="flex items-center gap-2 bg-[#c084fc]/10 border border-[#c084fc]/30 px-3.5 py-1.5 rounded-full hover:bg-[#c084fc]/20 transition-colors cursor-pointer shadow-sm active:scale-95"
-                        title="Brain Tokens"
+                        className="flex items-center gap-1.5 sm:gap-2 bg-[#c084fc]/10 border border-[#c084fc]/30 px-3 sm:px-3.5 py-1.5 rounded-full hover:bg-[#c084fc]/20 transition-colors cursor-pointer shadow-sm active:scale-95"
+                        title="Nova Coins"
                       >
                         <Brain className="w-4 h-4 text-[#c084fc]" />
-                        <span className="text-[#c084fc] font-bold text-sm">{stats.novaCoins || 0}</span>
+                        <span className="text-[#c084fc] font-bold text-xs sm:text-sm">{stats.novaCoins || 0}</span>
                       </button>
                       <button 
                         onClick={() => setIsXpRoadmapOpen(true)}
-                        className="flex items-center gap-2 bg-[#3b82f6]/10 border border-[#3b82f6]/30 px-3.5 py-1.5 rounded-full hover:bg-[#3b82f6]/20 transition-colors cursor-pointer shadow-sm active:scale-95"
+                        className="flex items-center gap-1.5 sm:gap-2 bg-[#3b82f6]/10 border border-[#3b82f6]/30 px-3 sm:px-3.5 py-1.5 rounded-full hover:bg-[#3b82f6]/20 transition-colors cursor-pointer shadow-sm active:scale-95"
                         title="XP Progress"
                       >
-                        <div className="w-4 h-4 bg-[#3b82f6] rounded-full flex items-center justify-center">
+                        <div className="w-4 h-4 bg-[#3b82f6] rounded-full flex items-center justify-center shrink-0">
                           <span className="text-white font-black text-[8px]">XP</span>
                         </div>
-                        <span className="text-[#3b82f6] font-bold text-sm">{totalXP}</span>
+                        <span className="text-[#3b82f6] font-bold text-xs sm:text-sm">{totalXP}</span>
                       </button>
                     </div>
                   </div>
@@ -2022,11 +2326,12 @@ export default function App() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
+                className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-6"
               >
                 {/* Header */}
-                <div className="px-6 pt-6 pb-6 flex justify-between items-center">
-                  <div className="flex flex-col">
-                    <span className="text-2xl font-bold text-white mb-0.5">
+                <div className="mb-5 sm:mb-6 flex justify-between items-center gap-3">
+                  <div className="flex flex-col min-w-0">
+                    <span className="text-xl sm:text-2xl lg:text-[28px] font-bold text-white mb-0.5 truncate">
                       {(() => {
                         const hour = new Date().getHours();
                         let greeting = '';
@@ -2040,28 +2345,25 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* Brain Score Section removed per user request */}
-                {/* Combined Daily Workout & Exercises Card */}
-                <div className="px-6 mb-8">
-                  <div className="relative">
-                    
-
+                {/* Top Grid: Daily Workout + Challenges Card (stacked on mobile, 2-col on laptop) */}
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 mb-7 sm:mb-8">
+                  <div className="lg:col-span-7">
                     {/* Main Target Card */}
-                    <div className="bg-[#0f1f1a] rounded-[24px] p-5 mb-3 border border-[#10b981]/20 flex flex-col sm:flex-row justify-between items-center gap-4 relative overflow-hidden">
+                    <div className="bg-[#0f1f1a] rounded-[22px] sm:rounded-[24px] p-4 sm:p-5 h-full border border-[#10b981]/20 flex flex-col sm:flex-row justify-between items-center gap-4 relative overflow-hidden">
                       <div className="absolute top-0 left-0 w-32 h-32 bg-[#10b981]/20 blur-[50px] -translate-x-1/2 -translate-y-1/2 rounded-full pointer-events-none"></div>
                       
                       <div className="flex flex-col gap-1 z-10 w-full sm:w-auto self-start sm:self-center">
-                        <div className="flex items-center gap-4">
-                          <div className="w-16 h-16 rounded-full bg-[#10b981]/10 flex items-center justify-center border border-[#10b981]/30 relative shrink-0">
+                        <div className="flex items-center gap-3.5 sm:gap-4">
+                          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#10b981]/10 flex items-center justify-center border border-[#10b981]/30 relative shrink-0">
                             <div className="absolute inset-0 bg-[#10b981]/20 rounded-full animate-pulse blur-sm"></div>
-                            <Target className="w-8 h-8 text-[#10b981] relative z-10" />
+                            <Target className="w-7 h-7 sm:w-8 sm:h-8 text-[#10b981] relative z-10" />
                           </div>
                           <div>
-                            <div className="text-3xl font-bold text-[#10b981] mb-1 leading-none">{completedMissionsCount}/3</div>
-                            <p className="text-white/70 text-sm mb-2">Games Completed</p>
+                            <div className="text-2xl sm:text-3xl font-bold text-[#10b981] mb-1 leading-none">{completedMissionsCount}/3</div>
+                            <p className="text-white/70 text-xs sm:text-sm mb-2">Games Completed</p>
                             <div className="flex gap-1.5">
                               {[1, 2, 3].map((step) => (
-                                <div key={step} className={`w-8 h-1.5 rounded-full ${step <= completedMissionsCount ? 'bg-[#10b981]' : 'bg-white/10'}`}></div>
+                                <div key={step} className={`w-7 sm:w-8 h-1.5 rounded-full ${step <= completedMissionsCount ? 'bg-[#10b981]' : 'bg-white/10'}`}></div>
                               ))}
                             </div>
                           </div>
@@ -2070,41 +2372,44 @@ export default function App() {
 
                       <button 
                         onClick={() => setActiveGame('todays-mission')}
-                        className="w-full sm:w-auto bg-gradient-to-r from-[#fb923c] to-[#ea580c] text-white font-bold py-4 px-6 rounded-2xl shadow-[0_4px_16px_rgba(234,88,12,0.4)] hover:shadow-[0_6px_20px_rgba(234,88,12,0.6)] hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2 z-10"
+                        className="w-full sm:w-auto bg-gradient-to-r from-[#fb923c] to-[#ea580c] text-white font-bold py-3.5 sm:py-4 px-5 sm:px-6 rounded-2xl shadow-[0_4px_16px_rgba(234,88,12,0.4)] hover:shadow-[0_6px_20px_rgba(234,88,12,0.6)] hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2 z-10 text-sm sm:text-base whitespace-nowrap cursor-pointer"
                       >
                         Start Workout <ChevronRight className="w-5 h-5" />
                       </button>
                     </div>
+                  </div>
 
+                  {/* Challenges */}
+                  <div className="lg:col-span-5">
+                    <button 
+                      onClick={() => setCurrentTab('challenges')}
+                      className="w-full h-full flex items-center justify-between p-4 sm:p-5 bg-[#1a1130] border border-[#2a1b4a] rounded-[22px] sm:rounded-[24px] hover:bg-[#231740] transition-colors group relative overflow-hidden cursor-pointer"
+                    >
+                      <div className="flex items-center gap-3.5 sm:gap-4 relative z-10 min-w-0">
+                        <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-[#1e293b] flex items-center justify-center shrink-0 border border-blue-500/20">
+                          <ChallengesIcon className="w-6 h-6 sm:w-7 sm:h-7 text-blue-400" />
+                        </div>
+                        <div className="text-left min-w-0">
+                          <h3 className="text-[17px] sm:text-[19px] font-bold text-white mb-0.5 tracking-wide truncate">Challenges</h3>
+                          <p className="text-[13px] sm:text-[15px] text-[#9ca3af] truncate">View your cognitive overview</p>
+                        </div>
+                      </div>
+                      <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6 text-[#4b5563] group-hover:text-white transition-colors relative z-10 shrink-0" />
+                    </button>
                   </div>
                 </div>
 
-                {/* Challenges */}
-                <div className="px-6 mb-8 mt-2">
-                  <button 
-                    onClick={() => setCurrentTab('challenges')}
-                    className="w-full flex items-center justify-between p-4 bg-[#1a1130] border border-[#2a1b4a] rounded-[24px] hover:bg-[#231740] transition-colors group relative overflow-hidden"
-                  >
-                    <div className="flex items-center gap-4 relative z-10">
-                      <div className="w-14 h-14 rounded-2xl bg-[#1e293b] flex items-center justify-center shrink-0 border border-blue-500/20">
-                        <ChallengesIcon className="w-7 h-7 text-blue-400" />
-                      </div>
-                      <div className="text-left">
-                        <h3 className="text-[19px] font-bold text-white mb-0.5 tracking-wide">Challenges</h3>
-                        <p className="text-[15px] text-[#9ca3af]">View your cognitive overview</p>
-                      </div>
-                    </div>
-                    <ChevronRight className="w-6 h-6 text-[#4b5563] group-hover:text-white transition-colors relative z-10" />
-                  </button>
-                </div>
-
                 {/* Quick Actions */}
-                <div className="px-6 mt-8">
-                  <QuickActions onPlay={handlePlayGame} />
+                <div className="mb-7 sm:mb-8">
+                  <QuickActions
+                    onPlay={handlePlayGame}
+                    isAllOpen={isQuickActionsAllOpen}
+                    onAllOpenChange={setIsQuickActionsAllOpen}
+                  />
                 </div>
 
                 {/* Recommended Training */}
-                <div className="px-6 mb-8 mt-8">
+                <div className="mb-4">
                   <RecommendedTraining onPlay={handlePlayGame} sessions={sessions} />
                 </div>
 
@@ -2117,41 +2422,168 @@ export default function App() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
+                className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-8"
               >
-                <div className="px-6 pt-6 pb-6">
-                  <h2 className="text-3xl font-bold mb-2">{t('allGames', language)}</h2>
-                  <p className="text-white/60 text-sm mb-6">{t('selectGame', language)}</p>
+                <div className="pb-4 sm:pb-6">
+                  <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-4">
+                    <div>
+                      <h2 className="text-[26px] sm:text-3xl font-black tracking-tight mb-1">{t('allGames', language)}</h2>
+                      <p className="text-white/60 text-xs sm:text-sm">{t('selectGame', language)}</p>
+                    </div>
+                    <div className="relative w-full sm:w-72">
+                      <Search className="w-4 h-4 text-white/40 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        type="text"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder={t('searchGames', language) || 'Search games...'}
+                        aria-label="Search games"
+                        className="w-full bg-[#121620] border border-white/10 rounded-2xl pl-10 pr-9 py-2.5 text-xs sm:text-sm text-white placeholder-white/40 focus:outline-none focus:border-[#10b981]/60 transition-colors"
+                      />
+                      {searchQuery && (
+                        <button
+                          type="button"
+                          onClick={() => setSearchQuery('')}
+                          aria-label="Clear search"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 hover:text-white cursor-pointer"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
                   
-                  <div className="flex overflow-x-auto hide-scrollbar scroll-smooth gap-4 pb-6 pt-2 -mx-6 px-6 items-center">
-                    {['All', ...GAME_CATEGORIES_20].map(category => (
+                  <div className="flex overflow-x-auto md:flex-wrap hide-scrollbar scroll-smooth gap-2 sm:gap-2.5 pb-3 pt-1.5 -mx-4 px-4 sm:mx-0 sm:px-0 items-center">
+                    {['All', 'Starred', ...GAME_CATEGORIES_20].map(category => (
                       <button
                         key={category}
                         onClick={() => setActiveCategoryFilter(category)}
-                        className={`whitespace-nowrap px-7 py-3 rounded-3xl font-extrabold text-[17px] transition-all duration-75 leading-none shrink-0 ${
+                        className={`whitespace-nowrap px-4 py-2 sm:px-5 sm:py-2.5 rounded-full font-bold text-[13px] sm:text-[14px] transition-all duration-100 leading-none shrink-0 cursor-pointer active:scale-95 ${
                           activeCategoryFilter === category 
-                            ? 'bg-[#10b981] text-white shadow-[0_4px_0_#059669] active:shadow-[0_0px_0_#059669] active:translate-y-[4px] -translate-y-[4px]' 
-                            : 'bg-white text-[#1a1a1c] shadow-[0_4px_0_#e2e8f0] active:shadow-[0_0px_0_#e2e8f0] active:translate-y-[4px] -translate-y-[4px]'
+                            ? 'bg-[#10b981] text-black shadow-[0_0_16px_rgba(16,185,129,0.35)]' 
+                            : 'bg-[#121620] text-white/75 hover:text-white border border-white/10 hover:bg-[#1a2030]'
                         }`}
                       >
-                        {category}
+                        {category === 'Starred' ? `★ Starred (${likedGames.length})` : category}
                       </button>
                     ))}
                   </div>
                 </div>
 
-                <div className="space-y-8 pb-24">
-                  {activeCategoryFilter === 'AI Recommended' && (
+                <div className="space-y-7 sm:space-y-8 pb-6">
+                  {searchQuery.trim() ? (
+                    (() => {
+                      const q = searchQuery.trim().toLowerCase();
+                      const matched = allGames.filter(
+                        (g) =>
+                          (activeCategoryFilter === 'All' ||
+                            (activeCategoryFilter === 'Starred' ? likedGames.includes(g.id) : g.category === activeCategoryFilter)) &&
+                          (g.title.toLowerCase().includes(q) ||
+                            g.category.toLowerCase().includes(q) ||
+                            g.description.toLowerCase().includes(q))
+                      );
+                      return matched.length > 0 ? (
+                        <div>
+                          <h3 className="text-lg sm:text-xl font-bold mb-3 sm:mb-4 text-white/90 flex items-center justify-between">
+                            <span>Search Results</span>
+                            <span className="text-xs font-medium text-white/40">{matched.length} games</span>
+                          </h3>
+                          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+                            {matched.map((game) => (
+                              <button
+                                key={game.id}
+                                onClick={() => handlePlayGame(game.id)}
+                                className="w-full bg-[#1a1a1c] border border-white/5 rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 flex flex-col items-start hover:bg-[#242428] transition-all group text-left relative overflow-hidden cursor-pointer"
+                              >
+                                <div
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    toggleLikedGame(game.id);
+                                  }}
+                                  className="absolute top-3 right-3 sm:top-4 sm:right-4 p-1.5 rounded-full hover:bg-white/10 transition-colors z-20"
+                                >
+                                  <Star className={`w-4 h-4 sm:w-5 sm:h-5 ${likedGames.includes(game.id) ? 'fill-yellow-400 text-yellow-400' : 'text-white/40'}`} />
+                                </div>
+                                <div className={`w-11 h-11 sm:w-12 sm:h-12 rounded-2xl ${game.color} border ${game.border} flex items-center justify-center mb-3 sm:mb-4 group-hover:scale-110 transition-transform relative z-10`}>
+                                  {game.icon}
+                                </div>
+                                <h3 className="text-[15px] sm:text-lg font-bold mb-1 relative z-10 truncate w-full">{game.title}</h3>
+                                <p className="text-[11px] sm:text-xs text-white/50 leading-relaxed relative z-10 line-clamp-2 w-full">{game.description}</p>
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="text-center py-14 bg-[#121620]/60 rounded-3xl border border-white/5">
+                          <Search className="w-8 h-8 text-white/30 mx-auto mb-2" />
+                          <p className="text-white/80 font-bold mb-1">No matching games found</p>
+                          <p className="text-xs text-white/40 mb-4">Try another keyword or clear your filters</p>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSearchQuery('');
+                              setActiveCategoryFilter('All');
+                            }}
+                            className="px-4 py-2 rounded-xl bg-[#10b981] text-black font-bold text-xs cursor-pointer"
+                          >
+                            Reset Search
+                          </button>
+                        </div>
+                      );
+                    })()
+                  ) : activeCategoryFilter === 'Starred' ? (
+                    <div>
+                      <h3 className="text-lg sm:text-xl font-bold mb-3 sm:mb-4 text-white/90 flex items-center justify-between">
+                        <span>Starred Games</span>
+                        <span className="text-xs font-medium text-white/40">{likedGames.length} games</span>
+                      </h3>
+                      {likedGames.length === 0 ? (
+                        <div className="text-center py-14 bg-[#121620]/60 rounded-3xl border border-white/5">
+                          <Star className="w-8 h-8 text-yellow-400/40 mx-auto mb-2" />
+                          <p className="text-white/80 font-bold mb-1">No starred games yet</p>
+                          <p className="text-xs text-white/40">Tap the star icon on any game card to save your favorites here.</p>
+                        </div>
+                      ) : (
+                        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+                          {allGames.filter((g) => likedGames.includes(g.id)).map((game) => (
+                            <button
+                              key={game.id}
+                              onClick={() => handlePlayGame(game.id)}
+                              className="w-full bg-[#1a1a1c] border border-white/5 rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 flex flex-col items-start hover:bg-[#242428] transition-all group text-left relative overflow-hidden cursor-pointer"
+                            >
+                              <div
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  toggleLikedGame(game.id);
+                                }}
+                                className="absolute top-3 right-3 sm:top-4 sm:right-4 p-1.5 rounded-full hover:bg-white/10 transition-colors z-20"
+                              >
+                                <Star className="w-4 h-4 sm:w-5 sm:h-5 fill-yellow-400 text-yellow-400" />
+                              </div>
+                              <div className={`w-11 h-11 sm:w-12 sm:h-12 rounded-2xl ${game.color} border ${game.border} flex items-center justify-center mb-3 sm:mb-4 group-hover:scale-110 transition-transform relative z-10`}>
+                                {game.icon}
+                              </div>
+                              <h3 className="text-[15px] sm:text-lg font-bold mb-1 relative z-10 truncate w-full">{game.title}</h3>
+                              <p className="text-[11px] sm:text-xs text-white/50 leading-relaxed relative z-10 line-clamp-2 w-full">{game.description}</p>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ) : null}
+
+                  {!searchQuery.trim() && activeCategoryFilter === 'AI Recommended' && (
                     <div key="ai-recommended">
-                      <h3 className="text-xl font-bold mb-4 text-[#10b981] px-6 flex items-center gap-2">
+                      <h3 className="text-lg sm:text-xl font-bold mb-3 sm:mb-4 text-[#10b981] flex items-center gap-2">
                         <Sparkles className="w-5 h-5" />
                         AI Recommended For You
                       </h3>
-                      <GameCarousel className="flex gap-4 pb-4 px-6 hide-scrollbar">
+                      <GameCarousel className="flex gap-3 sm:gap-4 pb-3 -mx-4 px-4 sm:mx-0 sm:px-0 md:grid md:grid-cols-3 lg:grid-cols-4 md:overflow-visible">
                         {allGames.slice(0, 4).map(game => (
                           <button 
                             key={`ai-${game.id}`} 
                             onClick={() => handlePlayGame(game.id)}
-                            className={`w-[calc(40vw-22px)] sm:w-[160px] shrink-0 bg-[#1a1a1c] border border-white/5 rounded-3xl p-5 flex flex-col items-start hover:bg-[#2a2a2c] transition-all duration-300 ease-in-out group text-left relative overflow-hidden snap-start ${
+                            className={`w-[152px] sm:w-[172px] md:w-full shrink-0 bg-[#1a1a1c] border border-white/5 rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 flex flex-col items-start hover:bg-[#242428] transition-all duration-300 ease-in-out group text-left relative overflow-hidden snap-start cursor-pointer ${
                               transitioningGame === game.id ? 'transform -translate-x-[200vw] opacity-0 z-50 pointer-events-none' : ''
                             }`}
                           >
@@ -2160,18 +2592,18 @@ export default function App() {
                                 e.stopPropagation();
                                 toggleLikedGame(game.id);
                               }}
-                              className="absolute top-4 right-4 p-1.5 rounded-full hover:bg-white/10 transition-colors z-20"
+                              className="absolute top-3 right-3 sm:top-4 sm:right-4 p-1.5 rounded-full hover:bg-white/10 transition-colors z-20"
                             >
-                              <Heart className={`w-5 h-5 ${likedGames.includes(game.id) ? 'fill-[#ff7b54] text-[#ff7b54]' : 'text-white/40'}`} />
+                              <Heart className={`w-4 h-4 sm:w-5 sm:h-5 ${likedGames.includes(game.id) ? 'fill-[#ff7b54] text-[#ff7b54]' : 'text-white/40'}`} />
                             </div>
-                            <div className={`w-14 h-14 rounded-2xl ${game.color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform ${game.border} border`}>
+                            <div className={`w-11 h-11 sm:w-14 sm:h-14 rounded-2xl ${game.color} flex items-center justify-center mb-3 sm:mb-4 group-hover:scale-110 transition-transform ${game.border} border`}>
                               {game.icon}
                             </div>
-                            <h3 className="text-white font-bold mb-1 truncate w-full">{game.title}</h3>
-                            <p className="text-white/50 text-xs w-full line-clamp-2">{game.description}</p>
+                            <h3 className="text-white text-sm sm:text-base font-bold mb-1 truncate w-full">{game.title}</h3>
+                            <p className="text-white/50 text-[11px] sm:text-xs w-full line-clamp-2">{game.description}</p>
                             {(game as any).isPremium && (
-                               <div className="absolute bottom-4 right-4 z-20 opacity-60">
-                                 {!isPro ? <Lock className="w-5 h-5 text-white/50" /> : <Crown className="w-5 h-5 text-[#f59e0b]" />}
+                               <div className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4 z-20 opacity-60">
+                                 {!isPro ? <Lock className="w-4 h-4 sm:w-5 sm:h-5 text-white/50" /> : <Crown className="w-4 h-4 sm:w-5 sm:h-5 text-[#f59e0b]" />}
                                </div>
                             )}
                           </button>
@@ -2180,7 +2612,7 @@ export default function App() {
                     </div>
                   )}
 
-                  {activeCategoryFilter !== 'AI Recommended' && GAME_CATEGORIES_20
+                  {!searchQuery.trim() && activeCategoryFilter !== 'AI Recommended' && activeCategoryFilter !== 'Starred' && GAME_CATEGORIES_20
                     .filter(category => {
                       if (activeCategoryFilter === 'All') return true;
                       return category === activeCategoryFilter;
@@ -2190,16 +2622,16 @@ export default function App() {
                       if (categoryGames.length === 0) return null;
                       return (
                     <div key={category}>
-                      <h3 className="text-xl font-bold mb-4 text-white/80 px-6 flex items-center justify-between">
-                        <span>{category} Games</span>
-                        <span className="text-xs font-normal text-white/40">{categoryGames.length} games</span>
+                      <h3 className="text-lg sm:text-xl font-bold mb-3 sm:mb-4 text-white/90 flex items-center justify-between">
+                        <span className="truncate">{category} Games</span>
+                        <span className="text-xs font-medium text-white/40 shrink-0 ml-2">{categoryGames.length} games</span>
                       </h3>
-                      <GameCarousel className="flex gap-4 pb-4 px-6 hide-scrollbar">
+                      <GameCarousel className="flex gap-3 sm:gap-4 pb-3 -mx-4 px-4 sm:mx-0 sm:px-0 md:grid md:grid-cols-3 lg:grid-cols-4 md:overflow-visible">
                         {allGames.filter(g => g.category === category).map(game => (
                           <button 
                             key={game.id} 
                             onClick={() => handlePlayGame(game.id)}
-                            className={`w-[calc(40vw-22px)] sm:w-[160px] shrink-0 bg-[#1a1a1c] border border-white/5 rounded-3xl p-5 flex flex-col items-start hover:bg-[#2a2a2c] transition-all duration-300 ease-in-out group text-left relative overflow-hidden snap-start ${
+                            className={`w-[152px] sm:w-[172px] md:w-full shrink-0 bg-[#1a1a1c] border border-white/5 rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 flex flex-col items-start hover:bg-[#242428] transition-all duration-300 ease-in-out group text-left relative overflow-hidden snap-start cursor-pointer ${
                               transitioningGame === game.id ? 'transform -translate-x-[200vw] opacity-0 z-50 pointer-events-none' : ''
                             }`}
                           >
@@ -2208,19 +2640,19 @@ export default function App() {
                                 e.stopPropagation();
                                 toggleLikedGame(game.id);
                               }}
-                              className="absolute top-4 right-4 p-1.5 rounded-full hover:bg-white/10 transition-colors z-20"
+                              className="absolute top-3 right-3 sm:top-4 sm:right-4 p-1.5 rounded-full hover:bg-white/10 transition-colors z-20"
                             >
-                              <Star className={`w-5 h-5 ${likedGames.includes(game.id) ? 'fill-yellow-400 text-yellow-400' : 'text-white/40'}`} />
+                              <Star className={`w-4 h-4 sm:w-5 sm:h-5 ${likedGames.includes(game.id) ? 'fill-yellow-400 text-yellow-400' : 'text-white/40'}`} />
                             </div>
                             <div className={`absolute top-0 right-0 w-24 h-24 ${game.color} rounded-full blur-2xl -mr-10 -mt-10 opacity-50 group-hover:opacity-100 transition-opacity`} />
-                            <div className={`w-12 h-12 rounded-2xl ${game.color} border ${game.border} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform relative z-10`}>
+                            <div className={`w-11 h-11 sm:w-12 sm:h-12 rounded-2xl ${game.color} border ${game.border} flex items-center justify-center mb-3 sm:mb-4 group-hover:scale-110 transition-transform relative z-10`}>
                               {game.icon}
                             </div>
-                            <h3 className="text-lg font-bold mb-1 relative z-10">{game.title}</h3>
-                            <p className="text-xs text-white/50 leading-relaxed relative z-10">{game.description}</p>
+                            <h3 className="text-[15px] sm:text-lg font-bold mb-1 relative z-10 truncate w-full">{game.title}</h3>
+                            <p className="text-[11px] sm:text-xs text-white/50 leading-relaxed relative z-10 line-clamp-2 w-full">{game.description}</p>
                             {(game as any).isPremium && (
-                               <div className="absolute bottom-4 right-4 z-20 opacity-60">
-                                 {!isPro ? <Lock className="w-5 h-5 text-white/50" /> : <Crown className="w-5 h-5 text-[#f59e0b]" />}
+                               <div className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4 z-20 opacity-60">
+                                 {!isPro ? <Lock className="w-4 h-4 sm:w-5 sm:h-5 text-white/50" /> : <Crown className="w-4 h-4 sm:w-5 sm:h-5 text-[#f59e0b]" />}
                                </div>
                             )}
                           </button>
@@ -2238,6 +2670,8 @@ export default function App() {
                 profileName={profileName || 'Player'} 
                 onSend={() => setIsPremiumSubscriptionOpen(true)}
                 onOpenProfile={() => setIsMyInfoOpen(true)}
+                mode={aiCoachMode}
+                onModeChange={setAiCoachMode}
               />
             )}
 
@@ -2253,12 +2687,23 @@ export default function App() {
                   sessions={sessions}
                   stats={stats}
                   totalXP={totalXP}
-                  onOpenCategories={() => setCurrentTab('games')}
+                  subView={challengesSubView}
+                  onSubViewChange={setChallengesSubView}
+                  categoryCounts={categoryCounts}
+                  onSelectCategory={(cat) => {
+                    setActiveCategoryFilter(cat);
+                    setCurrentTab('games');
+                  }}
+                  onAwardBonus={(title, xp, coins) => awardBonus(title, xp, coins)}
+                  onOpenCategories={() => {
+                    setActiveCategoryFilter('All');
+                    setCurrentTab('games');
+                  }}
                   onOpenAchievements={() => {
                     setProfileTab('achievements');
                     setCurrentTab('profile');
                   }}
-                  onOpenPremium={() => setIsAdminPanelOpen(true)}
+                  onOpenPremium={() => setIsPremiumSubscriptionOpen(true)}
                 />
               </motion.div>
             )}
@@ -2268,59 +2713,60 @@ export default function App() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
+                className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-8"
               >
-                <div className="px-6 pt-6 pb-6">
-                  <h2 className="text-3xl font-bold mb-2">{t('yourProgress', language) || 'Your Progress'}</h2>
+                <div className="pb-4 sm:pb-6">
+                  <h2 className="text-[26px] sm:text-3xl font-black tracking-tight mb-1">{t('yourProgress', language) || 'Your Progress'}</h2>
                 </div>
 
                 {/* AI Analysis Entry Card */}
-                <div className="px-6 mb-6">
+                <div className="mb-5 sm:mb-6">
                   <button 
                     onClick={() => setIsAiAnalysisOpen(true)}
-                    className="w-full bg-gradient-to-r from-[#4c1d95]/40 to-[#1e1b4b]/40 border border-purple-500/20 rounded-3xl p-5 flex items-center justify-between hover:bg-[#4c1d95]/50 transition-all text-left"
+                    className="w-full bg-gradient-to-r from-[#4c1d95]/40 to-[#1e1b4b]/40 border border-purple-500/20 rounded-2xl sm:rounded-3xl p-4 sm:p-5 flex items-center justify-between hover:bg-[#4c1d95]/50 transition-all text-left cursor-pointer"
                   >
-                    <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 bg-purple-500/20 rounded-2xl flex items-center justify-center">
-                        <Brain className="w-6 h-6 text-purple-400" />
+                    <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+                      <div className="w-11 h-11 sm:w-12 sm:h-12 bg-purple-500/20 rounded-2xl flex items-center justify-center shrink-0">
+                        <Brain className="w-5 h-5 sm:w-6 sm:h-6 text-purple-400" />
                       </div>
-                      <div>
-                        <h3 className="text-lg font-bold text-white mb-1">AI Analysis</h3>
-                        <p className="text-sm text-white/50">View your cognitive overview</p>
+                      <div className="min-w-0">
+                        <h3 className="text-base sm:text-lg font-bold text-white mb-0.5 truncate">AI Analysis</h3>
+                        <p className="text-xs sm:text-sm text-white/50 truncate">View your cognitive overview</p>
                       </div>
                     </div>
-                    <ChevronRight className="w-6 h-6 text-white/40" />
+                    <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6 text-white/40 shrink-0" />
                   </button>
                 </div>
 
-                <div className="px-6 mb-8 grid grid-cols-2 gap-4">
+                <div className="mb-7 sm:mb-8 grid grid-cols-2 gap-3 sm:gap-4">
                   <button 
                     onClick={() => setIsTrainingHistoryOpen(true)}
-                    className="bg-[#1a1a1c] rounded-3xl p-5 border border-white/5 text-left hover:bg-[#2a2a2c] transition-colors cursor-pointer"
+                    className="bg-[#1a1a1c] rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-white/5 text-left hover:bg-[#2a2a2c] transition-colors cursor-pointer"
                   >
-                    <div className="flex items-center gap-2 text-rose-400 mb-2">
-                      <Flame className="w-5 h-5" />
-                      <span className="font-medium">{t('dailyStreak', language) === 'dailyStreak' ? 'Daily Streak' : t('dailyStreak', language)}</span>
+                    <div className="flex items-center gap-1.5 sm:gap-2 text-rose-400 mb-2">
+                      <Flame className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
+                      <span className="font-medium text-xs sm:text-sm truncate">{t('dailyStreak', language) === 'dailyStreak' ? 'Daily Streak' : t('dailyStreak', language)}</span>
                     </div>
                     <div className="flex items-baseline gap-1">
-                      <span className="text-3xl font-bold">{stats.dailyStreak}</span>
-                      <span className="text-white/50 text-sm">{t('days', language)}</span>
+                      <span className="text-2xl sm:text-3xl font-bold">{stats.dailyStreak}</span>
+                      <span className="text-white/50 text-xs sm:text-sm">{t('days', language)}</span>
                     </div>
                   </button>
-                  <div className="bg-[#1a1a1c] rounded-3xl p-5 border border-white/5">
-                    <div className="flex items-center gap-2 text-indigo-400 mb-2">
-                      <Trophy className="w-5 h-5" />
-                      <span className="font-medium">{t('gamesPlayed', language)}</span>
+                  <div className="bg-[#1a1a1c] rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-white/5">
+                    <div className="flex items-center gap-1.5 sm:gap-2 text-indigo-400 mb-2">
+                      <Trophy className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
+                      <span className="font-medium text-xs sm:text-sm truncate">{t('gamesPlayed', language)}</span>
                     </div>
                     <div className="flex items-baseline gap-1">
-                      <span className="text-3xl font-bold">{stats.totalGamesPlayed}</span>
+                      <span className="text-2xl sm:text-3xl font-bold">{stats.totalGamesPlayed}</span>
                     </div>
                   </div>
                 </div>
 
                 {/* Progress Chart */}
-                <div className="px-6 mb-8">
-                  <div className="flex items-center justify-between mb-6 relative z-20">
-                    <h3 className="text-[22px] font-bold text-white tracking-tight leading-none">{t('activity', language) || 'Activity'}</h3>
+                <div className="mb-7 sm:mb-8">
+                  <div className="flex items-center justify-between mb-4 sm:mb-6 relative z-20">
+                    <h3 className="text-lg sm:text-[22px] font-bold text-white tracking-tight leading-none">{t('activity', language) || 'Activity'}</h3>
                     <div className="relative">
                       <button 
                         onClick={() => setIsActivityDropdownOpen(!isActivityDropdownOpen)}
@@ -2374,7 +2820,7 @@ export default function App() {
                       </AnimatePresence>
                     </div>
                   </div>
-                  <div className="bg-[#121213] rounded-[24px] p-6 h-64 flex relative z-10 w-full pl-14 pt-8">
+                  <div className="bg-[#121213] rounded-[20px] sm:rounded-[24px] p-4 sm:p-6 h-56 sm:h-64 flex relative z-10 w-full pl-11 sm:pl-14 pt-6 sm:pt-8">
                     {/* Y-axis grid lines */}
                     {(() => {
                       const chartData = getActivityData(activityDuration);
@@ -2398,7 +2844,9 @@ export default function App() {
                           </div>
 
                           <div 
-                            className="flex items-end justify-between gap-3 h-full relative z-10 w-full overflow-x-auto snap-x pb-0 pt-6"
+                            className={`flex items-end justify-between h-full relative z-10 w-full pb-0 pt-6 ${
+                              activityDuration === 'monthly' ? 'gap-2.5 sm:gap-3 overflow-x-auto snap-x' : 'gap-1 sm:gap-2.5'
+                            }`}
                             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
                           >
                             <style>{`
@@ -2409,7 +2857,9 @@ export default function App() {
                             {chartData.map((data, i) => {
                               const heightPercent = (data.xp / maxXP) * 100;
                               return (
-                                <div key={i} className="flex flex-col items-center gap-2 h-full min-w-[40px] flex-1 snap-start group cursor-pointer">
+                                <div key={i} className={`flex flex-col items-center gap-1.5 sm:gap-2 h-full flex-1 snap-start group cursor-pointer ${
+                                  activityDuration === 'monthly' ? 'min-w-[32px] sm:min-w-[40px]' : 'min-w-0'
+                                }`}>
                                   <div className="w-full rounded-t-md relative flex-1 flex items-end overflow-visible">
                                     <motion.div 
                                       initial={{ height: 0 }}
@@ -2424,7 +2874,7 @@ export default function App() {
                                       </div>
                                     </motion.div>
                                   </div>
-                                  <span className="text-[11px] text-white/30 font-bold uppercase tracking-wider h-5 flex items-center justify-center shrink-0 transition-colors duration-200 group-hover:text-indigo-400">
+                                  <span className="text-[9px] sm:text-[11px] text-white/40 font-bold uppercase tracking-tight sm:tracking-wider h-5 flex items-center justify-center shrink-0 transition-colors duration-200 group-hover:text-indigo-400 truncate max-w-full">
                                     {data.label}
                                   </span>
                                 </div>
@@ -2437,9 +2887,11 @@ export default function App() {
                   </div>
                 </div>
 
+                {/* Brain Score & Score Trend Grid (stacked on mobile, 2-col on laptop) */}
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-7 sm:mb-8">
                 {/* Circular Brain Score */}
-                <div className="px-6 mb-8 mt-4">
-                  <div className="bg-[#0b0b10] rounded-[24px] p-5 relative overflow-hidden border border-white/5 shadow-xl">
+                <div>
+                  <div className="bg-[#0b0b10] rounded-[22px] sm:rounded-[24px] p-5 h-full relative overflow-hidden border border-white/5 shadow-xl flex flex-col justify-between">
                     <h3 className="text-[15px] text-white font-medium mb-3 relative z-10">Brain Score</h3>
                     <div className="flex flex-col items-center justify-center relative z-10">
                       <div className="relative w-[130px] h-[130px] flex items-center justify-center mb-4 mt-0">
@@ -2500,44 +2952,19 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* Weekly Suggestion */}
-                <div className="px-6 mb-8">
-                  <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-[16px] text-white font-medium tracking-wide">Weekly Suggestion</h3>
-                    <div className="bg-[#a855f7]/20 text-[#c084fc] text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">AI Generated</div>
-                  </div>
-                  <div className="bg-gradient-to-br from-[#1a1a1c] to-[#121213] rounded-3xl p-5 border border-white/5 relative overflow-hidden">
-                    <div className="flex gap-4">
-                      <div className="w-12 h-12 bg-[#a855f7]/10 rounded-2xl flex items-center justify-center shrink-0">
-                        <Sparkles className="w-6 h-6 text-[#c084fc]" />
-                      </div>
-                      <div>
-                        <h4 className="text-white font-bold mb-1">Nova's Advice</h4>
-                        <p className="text-sm text-white/60 leading-relaxed mb-4">Your visual scores are great, but logic is lagging slightly. I suggest focusing on problem-solving this week to balance your profile.</p>
-                        <button 
-                          onClick={() => setCurrentTab('coach')}
-                          className="text-sm font-bold text-white bg-[#6d28d9] hover:bg-[#5b21b6] px-5 py-2.5 rounded-full transition-colors inline-flex items-center gap-2 shadow-[0_0_15px_rgba(109,40,217,0.3)]"
-                        >
-                          <Brain className="w-4 h-4" /> Get a Training Plan
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                
-                {/* Brain Score Trend */}
-                <div className="px-6 mb-8">
-                  <h3 className="text-[16px] text-white font-medium tracking-wide mb-4">Score Trend</h3>
-                  <div className="bg-[#141416] rounded-3xl p-6 pb-2 border border-white/5 relative overflow-hidden">
+                {/* Weekly Suggestion & Score Trend */}
+                <div className="order-last lg:order-none">
+                  <h3 className="text-[15px] sm:text-[16px] text-white font-medium tracking-wide mb-3 sm:mb-4">Score Trend</h3>
+                  <div className="bg-[#141416] rounded-2xl sm:rounded-3xl p-5 sm:p-6 pb-2 border border-white/5 relative overflow-hidden">
                     <div className="absolute top-0 right-0 w-full h-full bg-gradient-to-br from-indigo-500/5 to-transparent pointer-events-none" />
                     <div className="flex items-baseline gap-2 mb-6 relative z-10">
-                      <span className="text-[44px] font-bold text-white leading-none tracking-tight">{currentLpi.overall}</span>
+                      <span className="text-[36px] sm:text-[44px] font-bold text-white leading-none tracking-tight">{currentLpi.overall}</span>
                       {scoreDiffPercent > 0 ? (
-                        <span className="text-emerald-400 font-bold text-[16px]">+{scoreDiffPercent}%</span>
+                        <span className="text-emerald-400 font-bold text-[15px] sm:text-[16px]">+{scoreDiffPercent}%</span>
                       ) : scoreDiffPercent < 0 ? (
-                        <span className="text-rose-400 font-bold text-[16px]">{scoreDiffPercent}%</span>
+                        <span className="text-rose-400 font-bold text-[15px] sm:text-[16px]">{scoreDiffPercent}%</span>
                       ) : (
-                        <span className="text-white/40 font-bold text-[16px]">0%</span>
+                        <span className="text-white/40 font-bold text-[15px] sm:text-[16px]">0%</span>
                       )}
                     </div>
                     <div className="h-[120px] -mx-4 relative z-10">
@@ -2560,8 +2987,8 @@ export default function App() {
                           <YAxis 
                             axisLine={false} 
                             tickLine={false} 
-                            tick={{ fill: '#71717a', fontSize: 13, dx: -5 }} 
-                            ticks={[0, 100]} 
+                            tick={{ fill: '#71717a', fontSize: 12, dx: -5 }} 
+                            domain={[0, 'auto']}
                           />
                           <Area 
                             type="monotone" 
@@ -2578,66 +3005,92 @@ export default function App() {
                     </div>
                   </div>
                 </div>
+                </div>
+
+                {/* Weekly Suggestion */}
+                <div className="mb-7 sm:mb-8">
+                  <div className="flex items-center justify-between mb-3 sm:mb-4">
+                    <h3 className="text-[15px] sm:text-[16px] text-white font-medium tracking-wide">Weekly Suggestion</h3>
+                    <div className="bg-[#a855f7]/20 text-[#c084fc] text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">AI Generated</div>
+                  </div>
+                  <div className="bg-gradient-to-br from-[#1a1a1c] to-[#121213] rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-white/5 relative overflow-hidden">
+                    <div className="flex gap-3 sm:gap-4">
+                      <div className="w-10 h-10 sm:w-12 sm:h-12 bg-[#a855f7]/10 rounded-2xl flex items-center justify-center shrink-0">
+                        <Sparkles className="w-5 h-5 sm:w-6 sm:h-6 text-[#c084fc]" />
+                      </div>
+                      <div className="min-w-0">
+                        <h4 className="text-white font-bold mb-1">Nova's Advice</h4>
+                        <p className="text-xs sm:text-sm text-white/60 leading-relaxed mb-4">{novaAdvice}</p>
+                        <button 
+                          onClick={() => setCurrentTab('coach')}
+                          className="text-xs sm:text-sm font-bold text-white bg-[#6d28d9] hover:bg-[#5b21b6] px-4 sm:px-5 py-2 sm:py-2.5 rounded-full transition-colors inline-flex items-center gap-2 shadow-[0_0_15px_rgba(109,40,217,0.3)] cursor-pointer"
+                        >
+                          <Brain className="w-4 h-4" /> Get a Training Plan
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
 
                 {/* Activity This Week */}
-                <div className="px-6 mb-8">
-                  <h3 className="text-[16px] text-white font-medium tracking-wide mb-4">Activity This Week</h3>
-                  <div className="grid grid-cols-3 gap-3">
+                <div className="mb-7 sm:mb-8">
+                  <h3 className="text-[15px] sm:text-[16px] text-white font-medium tracking-wide mb-3 sm:mb-4">Activity This Week</h3>
+                  <div className="grid grid-cols-3 gap-2 sm:gap-4">
                     {/* Games Played */}
-                    <div className="bg-[#121217] border border-indigo-500/20 rounded-[20px] p-4 flex flex-col items-center relative overflow-hidden">
+                    <div className="bg-[#121217] border border-indigo-500/20 rounded-2xl sm:rounded-[20px] p-2.5 sm:p-4 flex flex-col items-center text-center relative overflow-hidden">
                       <div className="absolute inset-0 bg-indigo-500/5" />
-                      <div className="flex items-center gap-1 mb-3 w-full justify-center relative z-10">
-                        <div className="w-7 h-7 rounded-full bg-indigo-500/10 flex items-center justify-center relative flex-shrink-0">
-                          <Gamepad2 className="w-3.5 h-3.5 text-indigo-400 relative z-10" />
+                      <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-1.5 mb-2 sm:mb-3 w-full justify-center relative z-10">
+                        <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-indigo-500/10 flex items-center justify-center relative flex-shrink-0">
+                          <Gamepad2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-indigo-400 relative z-10" />
                         </div>
-                        <span className="text-[10px] text-white/50 font-medium">Games Played</span>
+                        <span className="text-[10px] sm:text-[11px] text-white/50 font-medium leading-tight">Games</span>
                       </div>
-                      <span className="text-[26px] font-bold text-white mt-1 mb-1 leading-none tracking-tight relative z-10">{gamesPlayedThisWeek}</span>
-                      <span className={`${gamesPlayedDiff >= 0 ? 'text-emerald-400' : 'text-rose-400'} text-[13px] font-bold relative z-10`}>
+                      <span className="text-[20px] sm:text-[26px] font-bold text-white mt-0.5 mb-1 leading-none tracking-tight relative z-10">{gamesPlayedThisWeek}</span>
+                      <span className={`${gamesPlayedDiff >= 0 ? 'text-emerald-400' : 'text-rose-400'} text-[11px] sm:text-[13px] font-bold relative z-10`}>
                         {gamesPlayedDiff > 0 ? '+' : ''}{gamesPlayedDiff}
                       </span>
                     </div>
                     
                     {/* Total Time */}
-                    <div className="bg-[#121614] border border-emerald-500/20 rounded-[20px] p-4 flex flex-col items-center relative overflow-hidden">
+                    <div className="bg-[#121614] border border-emerald-500/20 rounded-2xl sm:rounded-[20px] p-2.5 sm:p-4 flex flex-col items-center text-center relative overflow-hidden">
                       <div className="absolute inset-0 bg-emerald-500/5" />
-                      <div className="flex items-center gap-1.5 mb-3 w-full justify-center relative z-10">
-                        <div className="w-7 h-7 rounded-full bg-emerald-500/10 flex items-center justify-center relative flex-shrink-0">
-                          <Clock className="w-3.5 h-3.5 text-emerald-400 relative z-10" />
+                      <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-1.5 mb-2 sm:mb-3 w-full justify-center relative z-10">
+                        <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-emerald-500/10 flex items-center justify-center relative flex-shrink-0">
+                          <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-emerald-400 relative z-10" />
                         </div>
-                        <span className="text-[11px] text-white/50 font-medium">Total Time</span>
+                        <span className="text-[10px] sm:text-[11px] text-white/50 font-medium leading-tight">Time</span>
                       </div>
-                      <span className="text-[26px] font-bold text-white mt-1 mb-1 leading-none tracking-tight relative z-10">{formatTime(totalTimeThisWeekMs)}</span>
-                      <span className={`${totalTimeDiffMs >= 0 ? 'text-emerald-400' : 'text-rose-400'} text-[13px] font-bold relative z-10`}>
+                      <span className="text-[20px] sm:text-[26px] font-bold text-white mt-0.5 mb-1 leading-none tracking-tight relative z-10">{formatTime(totalTimeThisWeekMs)}</span>
+                      <span className={`${totalTimeDiffMs >= 0 ? 'text-emerald-400' : 'text-rose-400'} text-[11px] sm:text-[13px] font-bold relative z-10`}>
                         {formatTimeDiff(totalTimeDiffMs)}
                       </span>
                     </div>
 
                     {/* Accuracy */}
-                    <div className="bg-[#161311] border border-orange-500/20 rounded-[20px] p-4 flex flex-col items-center relative overflow-hidden">
+                    <div className="bg-[#161311] border border-orange-500/20 rounded-2xl sm:rounded-[20px] p-2.5 sm:p-4 flex flex-col items-center text-center relative overflow-hidden">
                       <div className="absolute inset-0 bg-orange-500/5" />
-                      <div className="flex items-center gap-1.5 mb-3 w-full justify-center relative z-10">
-                        <div className="w-7 h-7 rounded-full bg-orange-500/10 flex items-center justify-center relative flex-shrink-0">
-                          <Target className="w-3.5 h-3.5 text-orange-400 relative z-10" />
+                      <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-1.5 mb-2 sm:mb-3 w-full justify-center relative z-10">
+                        <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-orange-500/10 flex items-center justify-center relative flex-shrink-0">
+                          <Target className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-orange-400 relative z-10" />
                         </div>
-                        <span className="text-[11px] text-white/50 font-medium whitespace-nowrap">Accuracy</span>
+                        <span className="text-[10px] sm:text-[11px] text-white/50 font-medium leading-tight">Accuracy</span>
                       </div>
-                      <span className="text-[26px] font-bold text-white mt-1 mb-1 leading-none tracking-tight relative z-10">{accuracyThisWeek}%</span>
-                      <span className={`${accuracyDiff >= 0 ? 'text-emerald-400' : 'text-rose-400'} text-[13px] font-bold relative z-10`}>
+                      <span className="text-[20px] sm:text-[26px] font-bold text-white mt-0.5 mb-1 leading-none tracking-tight relative z-10">{accuracyThisWeek}%</span>
+                      <span className={`${accuracyDiff >= 0 ? 'text-emerald-400' : 'text-rose-400'} text-[11px] sm:text-[13px] font-bold relative z-10`}>
                         {accuracyDiff > 0 ? '+' : ''}{accuracyDiff}%
                       </span>
                     </div>
                   </div>
                 </div>
 
-                <div className="px-6 mb-6">
+                <div className="mb-6">
                   <button 
                     onClick={() => setIsHighScoresOpen(!isHighScoresOpen)}
-                    className="w-full flex items-center justify-between p-4 bg-gradient-to-r from-[#1e1536] to-[#2a1635] border border-purple-500/20 rounded-2xl mb-4 hover:from-[#251a42] hover:to-[#351c42] transition-colors shadow-[0_4px_20px_rgba(168,85,247,0.15)] group"
+                    className="w-full flex items-center justify-between p-4 bg-gradient-to-r from-[#1e1536] to-[#2a1635] border border-purple-500/20 rounded-2xl mb-4 hover:from-[#251a42] hover:to-[#351c42] transition-colors shadow-[0_4px_20px_rgba(168,85,247,0.15)] group cursor-pointer"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="flex items-center justify-center xl:py-2 px-2">
-                        <span className="text-[18px] font-bold tracking-wide bg-gradient-to-r from-fuchsia-400 to-purple-400 bg-clip-text text-transparent drop-shadow-sm">{t('highScores', language)}</span>
+                      <div className="flex items-center justify-center xl:py-1 px-2">
+                        <span className="text-base sm:text-[18px] font-bold tracking-wide bg-gradient-to-r from-fuchsia-400 to-purple-400 bg-clip-text text-transparent drop-shadow-sm">{t('highScores', language)}</span>
                       </div>
                     </div>
                     <ChevronRight className={`w-5 h-5 text-purple-400/70 group-hover:text-purple-300 transition-transform ${isHighScoresOpen ? 'rotate-90' : ''}`} />
@@ -2649,7 +3102,7 @@ export default function App() {
                         initial={{ opacity: 0, height: 0 }}
                         animate={{ opacity: 1, height: 'auto' }}
                         exit={{ opacity: 0, height: 0 }}
-                        className="overflow-hidden space-y-4"
+                        className="overflow-hidden grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4"
                       >
                         <CategoryScoreCard title={t('memoryGames', language)} score={stats.highScores.memory} icon={Brain} iconColor="text-[#818cf8]" iconBgColor="bg-[#6366f1]/10" barColor="bg-[#6366f1]" />
                         <CategoryScoreCard title={t('focusGames', language)} score={stats.highScores.focus} icon={Target} iconColor="text-[#34d399]" iconBgColor="bg-[#10b981]/10" barColor="bg-[#10b981]" />
@@ -2667,24 +3120,24 @@ export default function App() {
                 </div>
 
                 {/* Achievements Button on Progress Tab */}
-                <div className="px-6 mb-6">
+                <div className="mb-4">
                   <button 
                     onClick={() => setIsAchievementsOpen(true)}
-                    className="w-full flex items-center justify-between p-5 rounded-[24px] bg-[#121217] border border-white/5 hover:bg-white/5 transition-all"
+                    className="w-full flex items-center justify-between p-4 sm:p-5 rounded-2xl sm:rounded-[24px] bg-[#121217] border border-white/5 hover:bg-white/5 transition-all cursor-pointer"
                   >
-                    <div className="flex items-center gap-4">
-                      <div className="w-14 h-14 rounded-full bg-[#f59e0b]/10 border border-[#f59e0b]/20 flex items-center justify-center">
-                        <Award className="w-7 h-7 text-[#f59e0b]" />
+                    <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+                      <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#f59e0b]/10 border border-[#f59e0b]/20 flex items-center justify-center shrink-0">
+                        <Award className="w-6 h-6 sm:w-7 sm:h-7 text-[#f59e0b]" />
                       </div>
-                      <div className="text-left">
-                        <h3 className="font-bold text-white text-[16px] tracking-wide mb-1">Your Achievements</h3>
-                        <div className="flex items-center gap-1.5 text-[14px]">
+                      <div className="text-left min-w-0">
+                        <h3 className="font-bold text-white text-[15px] sm:text-[16px] tracking-wide mb-1 truncate">Your Achievements</h3>
+                        <div className="flex items-center gap-1.5 text-xs sm:text-[14px]">
                           <span className="text-[#a855f7] font-bold">{unlockedAchievementsCount} / 34</span>
                           <span className="text-white/50 font-medium">unlocked</span>
                         </div>
                       </div>
                     </div>
-                    <ChevronRight className="w-5 h-5 text-white/30" />
+                    <ChevronRight className="w-5 h-5 text-white/30 shrink-0" />
                   </button>
                 </div>
               </motion.div>
@@ -2694,16 +3147,16 @@ export default function App() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
-                className="pb-24 pt-6"
+                className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-[max(1rem,env(safe-area-inset-top))] pb-8"
               >
                 {/* Avatar & Basic Stats design update */}
-                <div className="flex flex-col px-4 pt-8 pb-6 w-full border-b border-white/5">
-                  <div className="bg-[#0b101a] border border-white/5 rounded-[24px] p-5 w-full">
+                <div className="flex flex-col pb-5 sm:pb-6 w-full border-b border-white/5">
+                  <div className="bg-[#0b101a] border border-white/5 rounded-[22px] sm:rounded-[24px] p-4 sm:p-5 w-full">
                     {/* Top row: Avatar & details */}
-                    <div className="flex justify-between items-start mb-6 w-full relative">
-                      <div className="flex items-center gap-4 w-full">
+                    <div className="flex justify-between items-start mb-5 sm:mb-6 w-full relative gap-2">
+                      <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0 pr-8">
                         <div 
-                          className="relative w-[76px] h-[76px] shrink-0 cursor-pointer group"
+                          className="relative w-16 h-16 sm:w-[76px] sm:h-[76px] shrink-0 cursor-pointer group"
                           onClick={() => {
                             const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
                             if (isMobile) {
@@ -2727,42 +3180,42 @@ export default function App() {
                             </div>
                           </div>
                           {/* Pencil Edit Badge */}
-                          <div className="absolute bottom-0 right-0 w-7 h-7 bg-[#1b2532] border-2 border-[#0b101a] rounded-full flex items-center justify-center shadow-lg group-hover:bg-[#2c3b50] transition-colors z-20">
-                            <Edit2 className="w-3.5 h-3.5 text-white/80" />
+                          <div className="absolute bottom-0 right-0 w-6 h-6 sm:w-7 sm:h-7 bg-[#1b2532] border-2 border-[#0b101a] rounded-full flex items-center justify-center shadow-lg group-hover:bg-[#2c3b50] transition-colors z-20">
+                            <Edit2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white/80" />
                           </div>
                         </div>
                         
-                        <div className="flex flex-col items-start pt-1 flex-1">
-                          <div className="flex items-center gap-3">
-                            <h2 className="text-[26px] font-bold text-white tracking-tight leading-none mb-1">{profileName}</h2>
+                        <div className="flex flex-col items-start pt-0.5 flex-1 min-w-0">
+                          <div className="flex items-center gap-2 max-w-full">
+                            <h2 className="text-xl sm:text-[26px] font-bold text-white tracking-tight leading-tight mb-0.5 truncate">{profileName}</h2>
                             <button 
                               onClick={() => {
                                 setTempName(profileName);
                                 setIsEditNameOpen(true);
                               }}
-                              className="w-[30px] h-[30px] rounded-lg bg-white/5 flex items-center justify-center border border-white/10 hover:bg-white/10 text-white/70 mt-[-2px] transition-colors"
+                              className="w-7 h-7 sm:w-[30px] sm:h-[30px] rounded-lg bg-white/5 flex items-center justify-center border border-white/10 hover:bg-white/10 text-white/70 shrink-0 transition-colors cursor-pointer"
                             >
-                              <Edit2 className="w-4 h-4" />
+                              <Edit2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                             </button>
                           </div>
-                          <span className="text-white/60 text-[15px]">{profileEmail || 'Not Provided'}</span>
+                          <span className="text-white/60 text-xs sm:text-[15px] truncate max-w-full">{profileEmail || 'Not Provided'}</span>
                         </div>
                       </div>
                       
                       <button 
                         onClick={() => setIsProfileSettingsOpen(true)}
-                        className="absolute -right-1 -top-1 p-2 text-white/50 hover:text-white transition-colors"
+                        className="absolute right-0 top-0 p-2 text-white/50 hover:text-white transition-colors cursor-pointer"
                       >
                         <Settings className="w-5 h-5" />
                       </button>
                     </div>
 
                     {/* Badge Box */}
-                    <div className="bg-gradient-to-r from-[#0d1726] to-[#0d1720] border border-white/5 rounded-[20px] p-5 relative overflow-hidden flex flex-col justify-between h-[126px]">
+                    <div className="bg-gradient-to-r from-[#0d1726] to-[#0d1720] border border-white/5 rounded-[18px] sm:rounded-[20px] p-4 sm:p-5 relative overflow-hidden flex flex-col justify-between min-h-[120px] sm:h-[126px]">
                        <div className="flex justify-between items-start z-10 w-full relative">
-                         <div>
-                           <h3 className="text-[24px] font-bold text-white mb-0.5 leading-none">Level {currentLevelData.level}</h3>
-                           <p className="text-white/60 text-[15px] p-0 m-0">{currentLevelData.title}</p>
+                         <div className="pr-20 min-w-0">
+                           <h3 className="text-xl sm:text-[24px] font-bold text-white mb-0.5 leading-none">Level {currentLevelData.level}</h3>
+                           <p className="text-white/60 text-xs sm:text-[15px] p-0 m-0 truncate">{currentLevelData.title}</p>
                          </div>
                          {/* Badge rendering */}
                          <div className="absolute right-0 top-0 w-20 flex items-center justify-center pointer-events-none -mt-3 mr-1">
@@ -2799,58 +3252,58 @@ export default function App() {
                     
                     <button 
                       onClick={() => setIsTrainingHistoryOpen(true)}
-                      className="flex flex-col items-center justify-center py-4 hover:bg-white/5 transition-colors rounded-l-xl cursor-pointer"
+                      className="flex flex-col items-center justify-center py-3 sm:py-4 px-1 hover:bg-white/5 transition-colors rounded-l-xl cursor-pointer"
                     >
                       <div className="flex flex-col items-center justify-center mb-1.5">
                         <div className="flex items-center justify-center mb-1.5">
-                          <Flame className="w-6 h-6 text-[#f97316] fill-[#f97316] drop-shadow-[0_0_8px_rgba(249,115,22,0.6)]" />
+                          <Flame className="w-5 h-5 sm:w-6 sm:h-6 text-[#f97316] fill-[#f97316] drop-shadow-[0_0_8px_rgba(249,115,22,0.6)]" />
                         </div>
-                        <span className="text-[24px] text-[#f97316] font-bold leading-none" style={{ textShadow: '0 0 10px rgba(249,115,22,0.5)' }}>{stats.dailyStreak}</span>
+                        <span className="text-xl sm:text-[24px] text-[#f97316] font-bold leading-none" style={{ textShadow: '0 0 10px rgba(249,115,22,0.5)' }}>{stats.dailyStreak}</span>
                       </div>
-                      <span className="text-[14px] text-[#9ca3af] font-medium">Day Streak</span>
+                      <span className="text-[11px] sm:text-[14px] text-[#9ca3af] font-medium text-center">Day Streak</span>
                     </button>
 
                     <button 
                       onClick={() => setIsLpiModalOpen(true)}
-                      className="flex flex-col items-center justify-center py-4 hover:bg-white/5 transition-colors cursor-pointer"
+                      className="flex flex-col items-center justify-center py-3 sm:py-4 px-1 hover:bg-white/5 transition-colors cursor-pointer"
                     >
                       <div className="flex flex-col items-center justify-center mb-1.5">
                         <div className="flex items-center justify-center mb-1.5 drop-shadow-[0_0_8px_rgba(192,132,252,0.3)]">
-                          <img src="/logo.png" alt="Brainova" className="w-6 h-6 brightness-0" style={{ filter: 'invert(64%) sepia(51%) saturate(2371%) hue-rotate(227deg) brightness(101%) contrast(97%)' }} onError={(e) => { e.currentTarget.style.display = 'none'; e.currentTarget.nextElementSibling?.classList.remove('hidden') }} />
-                          <Brain className="w-6 h-6 text-[#c084fc] hidden" />
+                          <img src="/logo.png" alt="Brainova" className="w-5 h-5 sm:w-6 sm:h-6 brightness-0" style={{ filter: 'invert(64%) sepia(51%) saturate(2371%) hue-rotate(227deg) brightness(101%) contrast(97%)' }} onError={(e) => { e.currentTarget.style.display = 'none'; e.currentTarget.nextElementSibling?.classList.remove('hidden') }} />
+                          <Brain className="w-5 h-5 sm:w-6 sm:h-6 text-[#c084fc] hidden" />
                         </div>
-                        <span className="text-[24px] text-[#c084fc] font-bold leading-none" style={{ textShadow: '0 0 10px rgba(192,132,252,0.5)' }}>{stats.novaCoins || 0}</span>
+                        <span className="text-xl sm:text-[24px] text-[#c084fc] font-bold leading-none" style={{ textShadow: '0 0 10px rgba(192,132,252,0.5)' }}>{stats.novaCoins || 0}</span>
                       </div>
-                      <span className="text-[14px] text-[#9ca3af] font-medium">Nova Coins</span>
+                      <span className="text-[11px] sm:text-[14px] text-[#9ca3af] font-medium text-center">Nova Coins</span>
                     </button>
 
                     <button 
                       onClick={() => setIsXpRoadmapOpen(true)}
-                      className="flex flex-col items-center justify-center py-4 hover:bg-white/5 transition-colors rounded-r-xl cursor-pointer"
+                      className="flex flex-col items-center justify-center py-3 sm:py-4 px-1 hover:bg-white/5 transition-colors rounded-r-xl cursor-pointer"
                     >
                       <div className="flex flex-col items-center justify-center mb-1.5">
                         <div className="flex items-center justify-center mb-1.5 opacity-90 drop-shadow-[0_0_8px_rgba(96,165,250,0.4)]">
                           <div className="bg-[#60a5fa] text-[10px] font-bold px-1.5 py-0.5 rounded-sm uppercase tracking-wider text-black">XP</div>
                         </div>
-                        <span className="text-[24px] text-[#60a5fa] font-bold leading-none" style={{ textShadow: '0 0 10px rgba(96,165,250,0.5)' }}>{sessions.reduce((acc, curr) => acc + curr.score, 0)}</span>
+                        <span className="text-xl sm:text-[24px] text-[#60a5fa] font-bold leading-none" style={{ textShadow: '0 0 10px rgba(96,165,250,0.5)' }}>{totalXP}</span>
                       </div>
-                      <span className="text-[14px] text-[#9ca3af] font-medium">Total XP</span>
+                      <span className="text-[11px] sm:text-[14px] text-[#9ca3af] font-medium text-center">Total XP</span>
                     </button>
                   </div>
                 </div>
 
                 {/* Tabs */}
-                <div className="px-6 mb-8">
+                <div className="mt-5 mb-6 sm:mb-8">
                   <div className="flex border-b border-white/10">
                     <button 
                       onClick={() => setProfileTab('performance')}
-                      className={`flex-1 pb-4 text-sm font-medium transition-colors ${profileTab === 'performance' ? 'text-white border-b-2 border-white' : 'text-white/40 hover:text-white/60'}`}
+                      className={`flex-1 pb-3.5 sm:pb-4 text-sm font-medium transition-colors cursor-pointer ${profileTab === 'performance' ? 'text-white border-b-2 border-white' : 'text-white/40 hover:text-white/60'}`}
                     >
                       Leaderboard
                     </button>
                     <button 
                       onClick={() => setProfileTab('achievements')}
-                      className={`flex-1 pb-4 text-sm font-medium transition-colors ${profileTab === 'achievements' ? 'text-white border-b-2 border-white' : 'text-white/40 hover:text-white/60'}`}
+                      className={`flex-1 pb-3.5 sm:pb-4 text-sm font-medium transition-colors cursor-pointer ${profileTab === 'achievements' ? 'text-white border-b-2 border-white' : 'text-white/40 hover:text-white/60'}`}
                     >
                       {t('Achievements', language) || 'Achievements'}
                     </button>
@@ -2859,9 +3312,9 @@ export default function App() {
 
                 {/* Performance Content */}
                 {profileTab === 'performance' && (
-                  <div className="px-6 mb-8">
+                  <div className="mb-7 sm:mb-8">
                     {/* Rankings Card */}
-                    <div className="bg-[#121124] rounded-[32px] p-8 relative overflow-hidden border border-[#2a1b4a] shadow-[0_10px_40px_rgba(0,0,0,0.5)] text-center">
+                    <div className="bg-[#121124] rounded-[26px] sm:rounded-[32px] p-6 sm:p-8 relative overflow-hidden border border-[#2a1b4a] shadow-[0_10px_40px_rgba(0,0,0,0.5)] text-center">
                       {/* Confetti / Sparkles */}
                       <div className="absolute inset-0 pointer-events-none">
                         <div className="absolute top-[20%] left-[20%] w-2 h-2 bg-purple-500 rotate-45 opacity-80" />
@@ -2895,7 +3348,7 @@ export default function App() {
                                 {/* Inner Thin Ring */}
                                 <div className="absolute inset-5 rounded-full border-[1px] border-cyan-400/30"></div>
                                 
-                                <span className="text-white font-bold text-5xl tracking-tight drop-shadow-md relative z-10">{displayRank}</span>
+                                <span className="text-white font-bold text-5xl tracking-tight drop-shadow-md relative z-10">{liveDisplayRank}</span>
                               </div>
                             </div>
                           );
@@ -2916,115 +3369,115 @@ export default function App() {
                 )}
                 
                 {profileTab === 'achievements' && (
-                  <div className="flex flex-col items-center text-center py-6 px-6">
+                  <div className="flex flex-col items-center text-center py-4 sm:py-6 mb-4">
                     <button 
                       onClick={() => setIsAchievementsOpen(true)}
-                      className="w-full flex items-center justify-between p-5 rounded-[24px] bg-[#121217] border border-white/5 hover:bg-white/5 transition-all"
+                      className="w-full flex items-center justify-between p-4 sm:p-5 rounded-2xl sm:rounded-[24px] bg-[#121217] border border-white/5 hover:bg-white/5 transition-all cursor-pointer"
                     >
-                      <div className="flex items-center gap-4">
-                        <div className="w-14 h-14 rounded-full bg-[#f59e0b]/10 border border-[#f59e0b]/20 flex items-center justify-center">
-                          <Award className="w-7 h-7 text-[#f59e0b]" />
+                      <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+                        <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#f59e0b]/10 border border-[#f59e0b]/20 flex items-center justify-center shrink-0">
+                          <Award className="w-6 h-6 sm:w-7 sm:h-7 text-[#f59e0b]" />
                         </div>
-                        <div className="text-left">
-                          <h3 className="font-bold text-white text-[16px] tracking-wide mb-1">Your Achievements</h3>
-                          <div className="flex items-center gap-1.5 text-[14px]">
+                        <div className="text-left min-w-0">
+                          <h3 className="font-bold text-white text-[15px] sm:text-[16px] tracking-wide mb-1 truncate">Your Achievements</h3>
+                          <div className="flex items-center gap-1.5 text-xs sm:text-[14px]">
                             <span className="text-[#a855f7] font-bold">{unlockedAchievementsCount} / 34</span>
                             <span className="text-white/50 font-medium">unlocked</span>
                           </div>
                         </div>
                       </div>
-                      <ChevronRight className="w-5 h-5 text-white/30" />
+                      <ChevronRight className="w-5 h-5 text-white/30 shrink-0" />
                     </button>
                   </div>
                 )}
                 
-                {/* Starred Games & Benefits at the bottom of profile */}
-                <div className="px-4 mt-8 mb-4 flex flex-col gap-2">
+                {/* Starred Games & Benefits at the bottom of profile (1-col mobile, 2-col tablet/desktop) */}
+                <div className="mt-6 mb-4 grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3">
                   <button 
                     onClick={() => setIsStarredGamesOpen(true)}
-                    className="w-full flex items-center gap-4 text-left px-4 py-4 text-base text-white bg-white/5 border border-white/10 hover:bg-white/10 transition-all duration-300 rounded-xl"
+                    className="w-full flex items-center gap-3.5 sm:gap-4 text-left px-4 py-3.5 sm:py-4 text-sm sm:text-base text-white bg-white/5 border border-white/10 hover:bg-white/10 transition-all duration-300 rounded-xl cursor-pointer"
                   >
-                    <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center">
+                    <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center shrink-0">
                       <Star className="w-5 h-5 text-white/90" />
                     </div>
-                    <span className="font-medium">{t('favoriteGames', language) || 'Starred Games'}</span>
+                    <span className="font-medium truncate">{t('favoriteGames', language) || 'Starred Games'}</span>
                   </button>
 
                   <button 
                     onClick={() => setIsMyInfoOpen(true)}
-                    className="w-full flex items-center gap-4 text-left px-4 py-4 text-base text-white bg-white/5 border border-white/10 hover:bg-white/10 transition-all duration-300 rounded-xl"
+                    className="w-full flex items-center gap-3.5 sm:gap-4 text-left px-4 py-3.5 sm:py-4 text-sm sm:text-base text-white bg-white/5 border border-white/10 hover:bg-white/10 transition-all duration-300 rounded-xl cursor-pointer"
                   >
-                    <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center">
+                    <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center shrink-0">
                       <User className="w-5 h-5 text-blue-400" />
                     </div>
-                    <span className="font-medium">Personalized Training</span>
+                    <span className="font-medium truncate">Personalized Training</span>
                   </button>
 
                   <button 
                     onClick={() => setIsAddNewGamesOpen(true)}
-                    className="w-full flex items-center gap-4 text-left px-4 py-4 text-base text-white bg-white/5 border border-white/10 hover:bg-white/10 transition-all duration-300 rounded-xl"
+                    className="w-full flex items-center gap-3.5 sm:gap-4 text-left px-4 py-3.5 sm:py-4 text-sm sm:text-base text-white bg-white/5 border border-white/10 hover:bg-white/10 transition-all duration-300 rounded-xl cursor-pointer"
                   >
-                    <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center">
+                    <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center shrink-0">
                       <Gamepad2 className="w-5 h-5 text-green-400" />
                     </div>
-                    <span className="font-medium">Add New Games</span>
+                    <span className="font-medium truncate">Add New Games</span>
                   </button>
                   
 
 
                   <button 
                     onClick={() => setIsRewardsHistoryOpen(true)}
-                    className="w-full flex items-center gap-4 text-left px-4 py-4 text-base text-white bg-white/5 border border-white/10 hover:bg-white/10 transition-all duration-300 rounded-xl"
+                    className="w-full flex items-center gap-3.5 sm:gap-4 text-left px-4 py-3.5 sm:py-4 text-sm sm:text-base text-white bg-white/5 border border-white/10 hover:bg-white/10 transition-all duration-300 rounded-xl cursor-pointer"
                   >
-                    <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center">
+                    <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center shrink-0">
                       <Award className="w-5 h-5 text-purple-400" />
                     </div>
-                    <span className="font-medium">Rewards History</span>
+                    <span className="font-medium truncate">Rewards History</span>
                   </button>
 
-                                    <button 
+                  <button 
                     onClick={() => pwa.promptInstall()}
-                    className="w-full flex items-center justify-between text-left px-4 py-4 text-base text-white bg-gradient-to-r from-emerald-500/10 to-teal-500/10 border border-emerald-500/30 hover:border-emerald-500/50 hover:bg-emerald-500/20 transition-all duration-300 rounded-xl group cursor-pointer shadow-sm mb-3"
+                    className="md:col-span-2 w-full flex items-center justify-between gap-2 text-left px-4 py-3.5 sm:py-4 text-sm sm:text-base text-white bg-gradient-to-r from-emerald-500/10 to-teal-500/10 border border-emerald-500/30 hover:border-emerald-500/50 hover:bg-emerald-500/20 transition-all duration-300 rounded-xl group cursor-pointer shadow-sm"
                   >
-                    <div className="flex items-center gap-4">
-                      <div className="w-10 h-10 rounded-full bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center">
+                    <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
+                      <div className="w-10 h-10 rounded-full bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center shrink-0">
                         <Download className="w-5 h-5 text-emerald-400 group-hover:scale-110 transition-transform" />
                       </div>
-                      <div>
-                        <span className="font-semibold text-white block">Install Brainova App</span>
-                        <span className="text-xs text-white/50 block">Offline training & home screen access</span>
+                      <div className="min-w-0">
+                        <span className="font-semibold text-white block truncate">Install Brainova App</span>
+                        <span className="text-[11px] sm:text-xs text-white/50 block truncate">Offline training & home screen access</span>
                       </div>
                     </div>
-                    <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                    <span className="text-[11px] sm:text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shrink-0 whitespace-nowrap">
                       {pwa.isInstalled ? 'Installed' : 'Install PWA'}
                     </span>
                   </button>
                   <button 
                     onClick={() => setIsAccountOpen(true)}
-                    className="w-full flex items-center gap-4 text-left px-4 py-4 text-base text-white bg-white/5 border border-white/10 hover:bg-white/10 transition-all duration-300 rounded-xl"
+                    className="w-full flex items-center gap-3.5 sm:gap-4 text-left px-4 py-3.5 sm:py-4 text-sm sm:text-base text-white bg-white/5 border border-white/10 hover:bg-white/10 transition-all duration-300 rounded-xl cursor-pointer"
                   >
-                    <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center">
+                    <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center shrink-0">
                       <User className="w-5 h-5 text-cyan-400" />
                     </div>
-                    <span className="font-medium">Account</span>
+                    <span className="font-medium truncate">Account</span>
                   </button>
                   <button 
                     onClick={() => setIsProfileSettingsOpen(true)}
-                    className="w-full flex items-center gap-4 text-left px-4 py-4 text-base text-white bg-white/5 border border-white/10 hover:bg-white/10 transition-all duration-300 rounded-xl"
+                    className="w-full flex items-center gap-3.5 sm:gap-4 text-left px-4 py-3.5 sm:py-4 text-sm sm:text-base text-white bg-white/5 border border-white/10 hover:bg-white/10 transition-all duration-300 rounded-xl cursor-pointer"
                   >
-                    <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center">
+                    <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center shrink-0">
                       <Settings className="w-5 h-5 text-white/90" />
                     </div>
-                    <span className="font-medium">App Settings</span>
+                    <span className="font-medium truncate">App Settings</span>
                   </button>
                   <button 
                     onClick={handleLogout}
-                    className="w-full flex items-center gap-4 text-left px-4 py-4 text-base text-red-400 bg-red-500/10 border border-red-500/20 hover:bg-red-500/20 transition-all duration-300 rounded-xl"
+                    className="md:col-span-2 w-full flex items-center gap-3.5 sm:gap-4 text-left px-4 py-3.5 sm:py-4 text-sm sm:text-base text-red-400 bg-red-500/10 border border-red-500/20 hover:bg-red-500/20 transition-all duration-300 rounded-xl cursor-pointer"
                   >
-                    <div className="w-10 h-10 rounded-full bg-red-500/20 flex items-center justify-center">
+                    <div className="w-10 h-10 rounded-full bg-red-500/20 flex items-center justify-center shrink-0">
                       <LogOut className="w-5 h-5 text-red-400" />
                     </div>
-                    <span className="font-medium">Log Out</span>
+                    <span className="font-medium truncate">Log Out</span>
                   </button>
                 </div>
               </motion.div>
@@ -3477,20 +3930,22 @@ export default function App() {
                   exit={{ opacity: 0, y: '100%' }}
                   className="fixed inset-0 z-50 bg-[#0a0a0c] flex flex-col"
                 >
-                  <div className="flex items-center justify-between px-6 py-4 border-b border-white/10">
-                    <div className="flex items-center gap-3">
-                      <Moon className="w-6 h-6 text-indigo-400" />
-                      <h2 className="text-xl font-bold text-indigo-400">{t('changeMode', language)}</h2>
+                  <div className="border-b border-white/10">
+                    <div className="w-full max-w-3xl mx-auto flex items-center justify-between px-4 sm:px-6 py-4">
+                      <div className="flex items-center gap-3">
+                        <Moon className="w-6 h-6 text-indigo-400" />
+                        <h2 className="text-lg sm:text-xl font-bold text-indigo-400">{t('changeMode', language)}</h2>
+                      </div>
+                      <button 
+                        onClick={() => setIsModeModalOpen(false)}
+                        className="p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors cursor-pointer"
+                      >
+                        <X className="w-6 h-6" />
+                      </button>
                     </div>
-                    <button 
-                      onClick={() => setIsModeModalOpen(false)}
-                      className="p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors"
-                    >
-                      <X className="w-6 h-6" />
-                    </button>
                   </div>
-                  <div className="flex-1 overflow-y-auto p-6">
-                    <div className="grid grid-cols-1 gap-4">
+                  <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-5 sm:py-6">
+                    <div className="w-full max-w-3xl mx-auto grid grid-cols-1 gap-3.5 sm:gap-4">
                       <button 
                         onClick={() => {
                           setDisplayMode('light');
@@ -3590,19 +4045,22 @@ export default function App() {
                   exit={{ opacity: 0, y: '100%' }}
                   className="fixed inset-0 z-50 bg-[#0a0a0c] flex flex-col"
                 >
-                  <div className="flex items-center justify-between px-6 py-4 border-b border-white/10">
-                    <div className="flex items-center gap-3">
-                      <Star className="w-6 h-6 text-yellow-400 fill-yellow-400" />
-                      <h2 className="text-xl font-bold text-yellow-400">{t('favoriteGames', language)}</h2>
+                  <div className="border-b border-white/10">
+                    <div className="w-full max-w-5xl mx-auto flex items-center justify-between px-4 sm:px-6 lg:px-8 py-4">
+                      <div className="flex items-center gap-3">
+                        <Star className="w-6 h-6 text-yellow-400 fill-yellow-400" />
+                        <h2 className="text-lg sm:text-xl font-bold text-yellow-400">{t('favoriteGames', language)}</h2>
+                      </div>
+                      <button 
+                        onClick={() => setIsStarredGamesOpen(false)}
+                        className="p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors cursor-pointer"
+                      >
+                        <X className="w-6 h-6" />
+                      </button>
                     </div>
-                    <button 
-                      onClick={() => setIsStarredGamesOpen(false)}
-                      className="p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors"
-                    >
-                      <X className="w-6 h-6" />
-                    </button>
                   </div>
-                  <div className="flex-1 overflow-y-auto p-6">
+                  <div className="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 py-6">
+                    <div className="w-full max-w-5xl mx-auto h-full">
                     {likedGames.length === 0 ? (
                       <div className="flex flex-col items-center justify-center h-full text-center">
                         <Star className="w-16 h-16 text-white/20 mb-4" />
@@ -3643,6 +4101,7 @@ export default function App() {
                         ))}
                       </div>
                     )}
+                    </div>
                   </div>
                 </motion.div>
               )}
@@ -3657,21 +4116,23 @@ export default function App() {
                   exit={{ opacity: 0, y: '100%' }}
                   className="fixed inset-0 z-50 bg-[#0a0a0c] flex flex-col"
                 >
-                  <div className="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-[#0a0a0c]">
-                    <div className="flex items-center gap-3">
-                      <Award className="w-6 h-6 text-purple-400" />
-                      <h2 className="text-xl font-bold text-white">Rewards History</h2>
+                  <div className="border-b border-white/10 bg-[#0a0a0c]">
+                    <div className="w-full max-w-3xl mx-auto flex items-center justify-between px-4 sm:px-6 py-4">
+                      <div className="flex items-center gap-3">
+                        <Award className="w-6 h-6 text-purple-400" />
+                        <h2 className="text-lg sm:text-xl font-bold text-white">Rewards History</h2>
+                      </div>
+                      <button 
+                        onClick={() => setIsRewardsHistoryOpen(false)}
+                        className="p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors cursor-pointer"
+                      >
+                        <X className="w-6 h-6 text-white" />
+                      </button>
                     </div>
-                    <button 
-                      onClick={() => setIsRewardsHistoryOpen(false)}
-                      className="p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors"
-                    >
-                      <X className="w-6 h-6 text-white" />
-                    </button>
                   </div>
                   
-                  <div className="flex-1 overflow-y-auto px-6 py-8 hide-scrollbar">
-                    <div className="max-w-md mx-auto w-full space-y-4">
+                  <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-6 sm:py-8 hide-scrollbar">
+                    <div className="max-w-3xl mx-auto w-full space-y-3 sm:space-y-4">
                       {stats.rewardsHistory && stats.rewardsHistory.length > 0 ? (
                         stats.rewardsHistory.map((reward) => (
                           <div key={reward.id} className="bg-white/5 border border-white/10 rounded-2xl p-4 flex items-center justify-between">
@@ -3713,19 +4174,22 @@ export default function App() {
                   exit={{ opacity: 0, y: '100%' }}
                   className="fixed inset-0 z-50 bg-[#0a0a0c] flex flex-col"
                 >
-                  <div className="flex items-center justify-between px-6 py-4 border-b border-white/10">
-                    <div className="flex items-center gap-3">
-                      <User className="w-6 h-6 text-blue-400" />
-                      <h2 className="text-xl font-bold text-white">Personalized Training</h2>
+                  <div className="border-b border-white/10">
+                    <div className="w-full max-w-5xl mx-auto flex items-center justify-between px-4 sm:px-6 lg:px-8 py-4">
+                      <div className="flex items-center gap-3">
+                        <User className="w-6 h-6 text-blue-400" />
+                        <h2 className="text-lg sm:text-xl font-bold text-white">Personalized Training</h2>
+                      </div>
+                      <button 
+                        onClick={() => setIsMyInfoOpen(false)}
+                        className="p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors cursor-pointer"
+                      >
+                        <X className="w-6 h-6" />
+                      </button>
                     </div>
-                    <button 
-                      onClick={() => setIsMyInfoOpen(false)}
-                      className="p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors"
-                    >
-                      <X className="w-6 h-6" />
-                    </button>
                   </div>
-                  <div className="flex-1 overflow-y-auto p-6 flex flex-col gap-6">
+                  <div className="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 py-6">
+                    <div className="w-full max-w-5xl mx-auto flex flex-col gap-6">
                     
 
                     <div className="bg-[#1a1a1c] border border-white/10 rounded-2xl p-6 relative">
@@ -3796,6 +4260,7 @@ export default function App() {
                         </div>
                       )}
                     </div>
+                    </div>
                   </div>
                 </motion.div>
               )}
@@ -3810,19 +4275,21 @@ export default function App() {
                   exit={{ opacity: 0, y: '100%' }}
                   className="fixed inset-0 z-50 bg-[#0a0a0c] flex flex-col"
                 >
-                  <div className="flex items-center justify-between px-6 py-4 border-b border-white/10">
-                    <div className="flex items-center gap-3">
-                      <Gamepad2 className="w-6 h-6 text-green-400" />
-                      <h2 className="text-xl font-bold text-white">Add New Games</h2>
+                  <div className="border-b border-white/10">
+                    <div className="w-full max-w-3xl mx-auto flex items-center justify-between px-4 sm:px-6 py-4">
+                      <div className="flex items-center gap-3">
+                        <Gamepad2 className="w-6 h-6 text-green-400" />
+                        <h2 className="text-lg sm:text-xl font-bold text-white">Add New Games</h2>
+                      </div>
+                      <button 
+                        onClick={() => setIsAddNewGamesOpen(false)}
+                        className="p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors cursor-pointer"
+                      >
+                        <X className="w-6 h-6" />
+                      </button>
                     </div>
-                    <button 
-                      onClick={() => setIsAddNewGamesOpen(false)}
-                      className="p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors"
-                    >
-                      <X className="w-6 h-6" />
-                    </button>
                   </div>
-                  <div className="flex-1 overflow-y-auto p-6 flex flex-col items-center flex-start pt-12 text-center gap-6">
+                  <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-8 flex flex-col items-center pt-12 text-center gap-6 w-full max-w-3xl mx-auto">
                     <h3 className="text-xl font-bold text-white mb-2 px-4 leading-relaxed">What kind of brain game do you want next? Tell us on Instagram</h3>
                     <div className="w-24 h-24 bg-white/5 rounded-full flex items-center justify-center my-4">
                       <Gamepad2 className="w-12 h-12 text-white/50" />
@@ -3960,8 +4427,8 @@ export default function App() {
                           </button>
                         </div>
                         
-                        <div className="bg-[#1a1a1c] border border-white/10 rounded-2xl overflow-hidden">
-                          <table className="w-full text-left text-sm">
+                        <div className="bg-[#1a1a1c] border border-white/10 rounded-2xl overflow-x-auto">
+                          <table className="w-full min-w-[600px] text-left text-sm">
                             <thead className="bg-white/5 border-b border-white/10">
                               <tr>
                                 <th className="px-6 py-4 font-medium text-white/60">Name</th>
@@ -3999,7 +4466,7 @@ export default function App() {
 
                     {adminView === 'subscriptions' && (
                       <div className="space-y-6">
-                        <div className="grid grid-cols-3 gap-4 mb-6">
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-6">
                           <div className="bg-[#1a1a1c] border border-white/10 rounded-2xl p-4">
                             <h4 className="text-white/60 text-sm mb-1">Total Revenue</h4>
                             <p className="text-2xl font-bold text-emerald-400">$12,450</p>
@@ -4014,8 +4481,8 @@ export default function App() {
                           </div>
                         </div>
 
-                        <div className="bg-[#1a1a1c] border border-white/10 rounded-2xl overflow-hidden">
-                          <table className="w-full text-left text-sm">
+                        <div className="bg-[#1a1a1c] border border-white/10 rounded-2xl overflow-x-auto">
+                          <table className="w-full min-w-[540px] text-left text-sm">
                             <thead className="bg-white/5 border-b border-white/10">
                               <tr>
                                 <th className="px-6 py-4 font-medium text-white/60">User</th>
@@ -4405,7 +4872,7 @@ export default function App() {
                             <p className="text-[12px] text-gray-400 uppercase tracking-[0.2em] font-medium">SUBSCRIPTION</p>
                           </div>
                           <div className="text-right">
-                            <span className="text-3xl font-bold text-white">₹99</span>
+                            <span className="text-3xl font-bold text-white">₹499</span>
                           </div>
                         </div>
 
@@ -4487,7 +4954,7 @@ export default function App() {
                       <div className="flex justify-between items-center text-lg">
                         <span className="font-semibold text-white/60">Price</span>
                         <span className={`font-bold ${promoApplied ? 'line-through text-white/40' : 'text-white'}`}>
-                          ₹{selectedPlan === '1month' ? '199' : selectedPlan === '6months' ? '99' : '1,999'}
+                          ₹{selectedPlan === '1month' ? '199' : selectedPlan === '6months' ? '499' : '1,999'}
                         </span>
                       </div>
                       {promoApplied && (
@@ -4495,8 +4962,8 @@ export default function App() {
                           <span className="font-semibold">Discounted Price</span>
                           <span className="font-bold">
                             ₹{promoApplied === 'INDIA' 
-                                ? (selectedPlan === '1month' ? '99' : selectedPlan === '6months' ? '49' : '999')
-                                : (selectedPlan === '1month' ? '159' : selectedPlan === '6months' ? '79' : '1,599')}
+                                ? (selectedPlan === '1month' ? '99' : selectedPlan === '6months' ? '249' : '999')
+                                : (selectedPlan === '1month' ? '159' : selectedPlan === '6months' ? '399' : '1,599')}
                           </span>
                         </div>
                       )}
@@ -5278,63 +5745,68 @@ export default function App() {
 
           </div>
 
-          {/* Bottom Navigation */}
-          <div className="absolute bottom-0 left-0 right-0 h-20 bg-[#0a0a0c]/90 backdrop-blur-md border-t border-white/5 flex justify-around items-center px-4 z-20">
+          {/* Bottom Navigation (Unified Mobile / Tablet / Desktop Bar) */}
+          <div className="absolute bottom-0 left-0 right-0 min-h-[68px] sm:h-20 pb-[env(safe-area-inset-bottom)] bg-[#0a0a0c]/95 backdrop-blur-md border-t border-white/5 z-20 flex items-center">
+            <div className="w-full max-w-2xl mx-auto flex justify-around items-center px-1.5 sm:px-4 py-1.5">
             <button 
               onClick={() => setCurrentTab('home')}
-              className={`flex flex-col items-center justify-center gap-1 px-3 py-1.5 rounded-2xl transition-all duration-200 cursor-pointer ${
+              className={`flex flex-col items-center justify-center gap-0.5 sm:gap-1 px-2 min-[380px]:px-3 sm:px-4 py-1.5 rounded-2xl transition-all duration-200 cursor-pointer min-w-0 ${
                 currentTab === 'home' 
                   ? 'text-blue-500 bg-blue-500/10 border border-blue-500/30 shadow-[0_0_16px_rgba(59,130,246,0.25)]' 
                   : 'text-white/40 hover:text-white border border-transparent'
               }`}
             >
-              <Home className={`w-6 h-6 transition-all duration-200 ${currentTab === 'home' ? 'text-blue-500 drop-shadow-[0_0_10px_rgba(59,130,246,0.85)]' : ''}`} />
-              <span className={`text-[10px] transition-colors ${currentTab === 'home' ? 'font-semibold text-blue-400' : 'font-medium'}`}>{t('home', language)}</span>
+              <Home className={`w-5 h-5 sm:w-6 sm:h-6 transition-all duration-200 ${currentTab === 'home' ? 'text-blue-500 drop-shadow-[0_0_10px_rgba(59,130,246,0.85)]' : ''}`} />
+              <span className={`text-[9px] min-[380px]:text-[10px] sm:text-[11px] transition-colors truncate ${currentTab === 'home' ? 'font-semibold text-blue-400' : 'font-medium'}`}>{t('home', language)}</span>
             </button>
             <button 
               onClick={() => setCurrentTab('games')}
-              className={`flex flex-col items-center justify-center gap-1 px-3 py-1.5 rounded-2xl transition-all duration-200 cursor-pointer ${
+              className={`flex flex-col items-center justify-center gap-0.5 sm:gap-1 px-2 min-[380px]:px-3 sm:px-4 py-1.5 rounded-2xl transition-all duration-200 cursor-pointer min-w-0 ${
                 currentTab === 'games' 
                   ? 'text-blue-500 bg-blue-500/10 border border-blue-500/30 shadow-[0_0_16px_rgba(59,130,246,0.25)]' 
                   : 'text-white/40 hover:text-white border border-transparent'
               }`}
             >
-              <Gamepad2 className={`w-6 h-6 transition-all duration-200 ${currentTab === 'games' ? 'text-blue-500 drop-shadow-[0_0_10px_rgba(59,130,246,0.85)]' : ''}`} />
-              <span className={`text-[10px] transition-colors ${currentTab === 'games' ? 'font-semibold text-blue-400' : 'font-medium'}`}>{t('games', language)}</span>
+              <Gamepad2 className={`w-5 h-5 sm:w-6 sm:h-6 transition-all duration-200 ${currentTab === 'games' ? 'text-blue-500 drop-shadow-[0_0_10px_rgba(59,130,246,0.85)]' : ''}`} />
+              <span className={`text-[9px] min-[380px]:text-[10px] sm:text-[11px] transition-colors truncate ${currentTab === 'games' ? 'font-semibold text-blue-400' : 'font-medium'}`}>{t('games', language)}</span>
             </button>
             <button 
-              onClick={() => setCurrentTab('challenges')}
-              className={`flex flex-col items-center justify-center gap-1 px-3.5 py-1.5 rounded-[18px] transition-all duration-200 cursor-pointer ${
+              onClick={() => {
+                setChallengesSubView('hub');
+                setCurrentTab('challenges');
+              }}
+              className={`flex flex-col items-center justify-center gap-0.5 sm:gap-1 px-2.5 min-[380px]:px-3.5 sm:px-4 py-1.5 rounded-[18px] transition-all duration-200 cursor-pointer min-w-0 ${
                 currentTab === 'challenges' 
                   ? 'text-blue-400 bg-[#0b1730]/95 border border-[#3b82f6]/50 shadow-[0_0_18px_rgba(59,130,246,0.35)]' 
                   : 'text-white/40 hover:text-white border border-transparent'
               }`}
             >
-              <ChallengesIcon className={`w-6 h-6 transition-all duration-200 ${currentTab === 'challenges' ? 'text-blue-400 drop-shadow-[0_0_8px_rgba(59,130,246,0.9)]' : ''}`} />
-              <span className={`text-[10px] tracking-wide transition-colors ${currentTab === 'challenges' ? 'font-bold text-blue-400' : 'font-medium'}`}>{t('challenges', language) || 'Challenges'}</span>
+              <ChallengesIcon className={`w-5 h-5 sm:w-6 sm:h-6 transition-all duration-200 ${currentTab === 'challenges' ? 'text-blue-400 drop-shadow-[0_0_8px_rgba(59,130,246,0.9)]' : ''}`} />
+              <span className={`text-[9px] min-[380px]:text-[10px] sm:text-[11px] tracking-wide transition-colors truncate ${currentTab === 'challenges' ? 'font-bold text-blue-400' : 'font-medium'}`}>{t('challenges', language) || 'Challenges'}</span>
             </button>
             <button 
               onClick={() => setCurrentTab('stats')}
-              className={`flex flex-col items-center justify-center gap-1 px-3 py-1.5 rounded-2xl transition-all duration-200 cursor-pointer ${
+              className={`flex flex-col items-center justify-center gap-0.5 sm:gap-1 px-2 min-[380px]:px-3 sm:px-4 py-1.5 rounded-2xl transition-all duration-200 cursor-pointer min-w-0 ${
                 currentTab === 'stats' 
                   ? 'text-blue-500 bg-blue-500/10 border border-blue-500/30 shadow-[0_0_16px_rgba(59,130,246,0.25)]' 
                   : 'text-white/40 hover:text-white border border-transparent'
               }`}
             >
-              <TrendingUp className={`w-6 h-6 transition-all duration-200 ${currentTab === 'stats' ? 'text-blue-500 drop-shadow-[0_0_10px_rgba(59,130,246,0.85)]' : ''}`} />
-              <span className={`text-[10px] transition-colors ${currentTab === 'stats' ? 'font-semibold text-blue-400' : 'font-medium'}`}>{t('stats', language)}</span>
+              <TrendingUp className={`w-5 h-5 sm:w-6 sm:h-6 transition-all duration-200 ${currentTab === 'stats' ? 'text-blue-500 drop-shadow-[0_0_10px_rgba(59,130,246,0.85)]' : ''}`} />
+              <span className={`text-[9px] min-[380px]:text-[10px] sm:text-[11px] transition-colors truncate ${currentTab === 'stats' ? 'font-semibold text-blue-400' : 'font-medium'}`}>{t('stats', language)}</span>
             </button>
             <button 
               onClick={() => setCurrentTab('profile')}
-              className={`flex flex-col items-center justify-center gap-1 px-3 py-1.5 rounded-2xl transition-all duration-200 cursor-pointer ${
+              className={`flex flex-col items-center justify-center gap-0.5 sm:gap-1 px-2 min-[380px]:px-3 sm:px-4 py-1.5 rounded-2xl transition-all duration-200 cursor-pointer min-w-0 ${
                 currentTab === 'profile' 
                   ? 'text-blue-500 bg-blue-500/10 border border-blue-500/30 shadow-[0_0_16px_rgba(59,130,246,0.25)]' 
                   : 'text-white/40 hover:text-white border border-transparent'
               }`}
             >
-              <User className={`w-6 h-6 transition-all duration-200 ${currentTab === 'profile' ? 'text-blue-500 drop-shadow-[0_0_10px_rgba(59,130,246,0.85)]' : ''}`} />
-              <span className={`text-[10px] transition-colors ${currentTab === 'profile' ? 'font-semibold text-blue-400' : 'font-medium'}`}>{t('profile', language)}</span>
+              <User className={`w-5 h-5 sm:w-6 sm:h-6 transition-all duration-200 ${currentTab === 'profile' ? 'text-blue-500 drop-shadow-[0_0_10px_rgba(59,130,246,0.85)]' : ''}`} />
+              <span className={`text-[9px] min-[380px]:text-[10px] sm:text-[11px] transition-colors truncate ${currentTab === 'profile' ? 'font-semibold text-blue-400' : 'font-medium'}`}>{t('profile', language)}</span>
             </button>
+            </div>
           </div>
           </>
           )}
@@ -5351,6 +5823,8 @@ export default function App() {
               installedRecently={pwa.installedRecently}
               onInstall={pwa.promptInstall}
             />
+</Suspense>
+</GameBoundary>
 </GameContext.Provider>
     );
   }

@@ -5,8 +5,8 @@ export default function PersonalizedPlanPage({ onBack }: { onBack: () => void })
   return (
     <div className="flex flex-col h-[100dvh] bg-[#0A0A0E] font-sans text-white relative z-50">
       {/* Header */}
-      <div className="flex items-center justify-between px-6 py-5 shrink-0 bg-[#0A0A0E] z-10">
-        <button onClick={onBack} className="w-10 h-10 flex items-center justify-center -ml-2 text-white">
+      <div className="w-full max-w-3xl mx-auto flex items-center justify-between px-4 sm:px-6 py-4 sm:py-5 shrink-0 bg-[#0A0A0E] z-10">
+        <button onClick={onBack} className="w-10 h-10 flex items-center justify-center -ml-2 text-white cursor-pointer">
           <ChevronLeft className="w-6 h-6" />
         </button>
         <span className="font-bold text-[18px]">Personalized Plan</span>
@@ -15,7 +15,7 @@ export default function PersonalizedPlanPage({ onBack }: { onBack: () => void })
         </button>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-6 pb-28 space-y-6">
+      <div className="flex-1 overflow-y-auto px-4 sm:px-6 pb-28 space-y-6 w-full max-w-3xl mx-auto">
         
         {/* Title Section */}
         <div>
@@ -135,10 +135,12 @@ export default function PersonalizedPlanPage({ onBack }: { onBack: () => void })
       </div>
 
       {/* Bottom Button */}
-      <div className="absolute bottom-6 left-6 right-6">
-        <button className="w-full bg-[#10b981] hover:bg-[#059669] text-white font-bold py-[18px] rounded-2xl text-[17px] active:scale-[0.98] transition-all">
+      <div className="absolute bottom-5 left-0 right-0 px-4 sm:px-6">
+        <div className="max-w-3xl mx-auto">
+        <button className="w-full bg-[#10b981] hover:bg-[#059669] text-white font-bold py-4 sm:py-[18px] rounded-2xl text-base sm:text-[17px] active:scale-[0.98] transition-all cursor-pointer">
           Start Day 1
         </button>
+        </div>
       </div>
 
     </div>

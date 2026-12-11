@@ -25,6 +25,8 @@ import {
   SlidersHorizontal
 } from 'lucide-react';
 
+export type ChallengeSubView = 'hub' | 'focus-plan' | 'all-recommended';
+
 export interface ChallengesPageProps {
   onBack: () => void;
   onPlay: (gameId: string) => void;
@@ -36,8 +38,13 @@ export interface ChallengesPageProps {
   };
   totalXP?: number;
   onOpenCategories?: () => void;
+  onSelectCategory?: (category: string) => void;
+  categoryCounts?: Record<string, number>;
+  onAwardBonus?: (title: string, xp: number, coins?: number) => void;
   onOpenAchievements?: () => void;
   onOpenPremium?: () => void;
+  subView?: ChallengeSubView;
+  onSubViewChange?: (view: ChallengeSubView) => void;
 }
 
 type ChallengeFilter = 'all' | 'popular' | 'new' | 'daily' | 'focus-plan' | 'premium';
@@ -46,13 +53,26 @@ export function ChallengesPage({
   onBack, 
   onPlay, 
   sessions = [],
-  stats = { dailyStreak: 7, novaCoins: 148, totalXP: 740 },
-  totalXP = 740,
+  stats = { dailyStreak: 0, novaCoins: 0, totalXP: 0 },
+  totalXP = 0,
   onOpenCategories,
+  onSelectCategory,
+  categoryCounts,
+  onAwardBonus,
   onOpenAchievements,
+  subView: controlledSubView,
+  onSubViewChange,
 }: ChallengesPageProps) {
   const [activeFilter, setActiveFilter] = useState<ChallengeFilter>('all');
-  const [subView, setSubView] = useState<'hub' | 'focus-plan' | 'all-recommended'>('hub');
+  const [internalSubView, setInternalSubView] = useState<ChallengeSubView>('hub');
+  const subView = controlledSubView ?? internalSubView;
+  const setSubView = (next: ChallengeSubView) => {
+    if (onSubViewChange) {
+      onSubViewChange(next);
+    } else {
+      setInternalSubView(next);
+    }
+  };
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [countdown, setCountdown] = useState('24m 50s');
@@ -162,14 +182,14 @@ export function ChallengesPage({
   const isGoal3Done = maxFocusScore >= 80;
   const completedTodayGoalsCount = (isGoal1Done ? 1 : 0) + (isGoal2Done ? 1 : 0) + (isGoal3Done ? 1 : 0);
 
-  // Dynamic percentage calculation (14% base per completed day + progress of current day)
+  // Dynamic percentage calculation based on real completed days and today's goals
   const planProgressPercent = useMemo(() => {
     const count = completedPlanDays.length;
     const base = (count / 7) * 100;
     const currentBonus = !completedPlanDays.includes(activePlanDay)
       ? (completedTodayGoalsCount / 3) * (100 / 7)
       : (100 / 7);
-    return Math.min(100, Math.max(14, Math.round(base + currentBonus)));
+    return Math.min(100, Math.max(0, Math.round(base + currentBonus)));
   }, [completedPlanDays, activePlanDay, completedTodayGoalsCount]);
 
   const circleRadius = 14;
@@ -177,17 +197,35 @@ export function ChallengesPage({
   const strokeDashoffset = circleCircumference - (planProgressPercent / 100) * circleCircumference;
 
   const advancePlanDay = () => {
-    let updated = completedPlanDays;
+    const isCompletingCycle = activePlanDay >= 7;
     if (!completedPlanDays.includes(activePlanDay)) {
-      updated = [...completedPlanDays, activePlanDay];
+      const updated = [...completedPlanDays, activePlanDay];
       setCompletedPlanDays(updated);
       localStorage.setItem('brainova_focus_plan_completed_days', JSON.stringify(updated));
+
+      // Award real XP + Nova Coins once per day milestone
+      try {
+        const awardedRaw = localStorage.getItem('brainova_focus_plan_awarded_days');
+        const awarded: number[] = awardedRaw ? JSON.parse(awardedRaw) : [];
+        if (!awarded.includes(activePlanDay)) {
+          const xpBonus = isCompletingCycle ? 200 : 100;
+          const coinBonus = isCompletingCycle ? 40 : 20;
+          onAwardBonus?.(
+            isCompletingCycle ? '7-Day Focus Plan Completed' : `Focus Plan Day ${activePlanDay}`,
+            xpBonus,
+            coinBonus
+          );
+          localStorage.setItem('brainova_focus_plan_awarded_days', JSON.stringify([...awarded, activePlanDay]));
+        }
+      } catch (e) {}
     }
-    const next = activePlanDay >= 7 ? 1 : activePlanDay + 1;
-    if (activePlanDay >= 7) {
+
+    const next = isCompletingCycle ? 1 : activePlanDay + 1;
+    if (isCompletingCycle) {
       // Cycle restart
       setCompletedPlanDays([]);
       localStorage.setItem('brainova_focus_plan_completed_days', JSON.stringify([]));
+      localStorage.removeItem('brainova_focus_plan_awarded_days');
     }
     setActivePlanDay(next);
     localStorage.setItem('brainova_focus_plan_day', next.toString());
@@ -258,7 +296,7 @@ export function ChallengesPage({
     },
     {
       id: 'speed-math',
-      gameId: 'number-recall',
+      gameId: 'quick-calculation',
       title: 'Math Speed',
       category: 'Math',
       subtitle: 'Sharpen arithmetic under time',
@@ -536,7 +574,7 @@ export function ChallengesPage({
     },
     {
       id: 'slide-5',
-      gameId: 'number-recall',
+      gameId: 'quick-calculation',
       title: 'Math Speed Rush',
       subtitle: 'Solve lightning arithmetic challenges',
       category: '🔢 Math',
@@ -812,19 +850,21 @@ export function ChallengesPage({
     });
   }, [allChallengeCards, searchQuery, categoryFilter]);
 
-  // Categories list
+  // Categories list (using real counts from catalog when provided)
   const categories = [
     {
       id: 'memory',
       name: 'Memory',
-      count: '12 Games',
+      filterCategory: 'Memory',
+      count: `${categoryCounts?.['Memory'] ?? 12} Games`,
       iconBg: 'bg-gradient-to-br from-[#be185d]/30 to-[#831843]/10 border-pink-500/30 text-pink-400',
       icon: <Brain className="w-5 h-5 sm:w-6 sm:h-6" />
     },
     {
       id: 'focus',
       name: 'Focus',
-      count: '10 Games',
+      filterCategory: 'Focus & Attention',
+      count: `${categoryCounts?.['Focus & Attention'] ?? 10} Games`,
       iconBg: 'bg-gradient-to-br from-emerald-500/30 to-emerald-950/20 border-emerald-500/30 text-emerald-400',
       icon: (
         <div className="relative w-5 h-5 sm:w-6 sm:h-6 flex items-center justify-center">
@@ -837,14 +877,16 @@ export function ChallengesPage({
     {
       id: 'logic',
       name: 'Logic',
-      count: '15 Games',
+      filterCategory: 'Logic',
+      count: `${categoryCounts?.['Logic'] ?? 15} Games`,
       iconBg: 'bg-gradient-to-br from-blue-500/30 to-blue-950/20 border-blue-500/30 text-blue-400',
       icon: <Puzzle className="w-5 h-5 sm:w-6 sm:h-6" />
     },
     {
       id: 'math',
       name: 'Math',
-      count: '8 Games',
+      filterCategory: 'Math',
+      count: `${categoryCounts?.['Math'] ?? 8} Games`,
       iconBg: 'bg-gradient-to-br from-amber-500/30 to-amber-950/20 border-amber-500/30 text-amber-400',
       icon: <Calculator className="w-5 h-5 sm:w-6 sm:h-6" />
     }
@@ -859,7 +901,7 @@ export function ChallengesPage({
   if (subView === 'all-recommended') {
     return (
       <div className="bg-[#07090e] text-white">
-        <div className="max-w-md mx-auto px-4 pt-4 sm:px-6">
+        <div className="w-full max-w-5xl mx-auto px-4 pt-3 sm:px-6 sm:pt-4 lg:px-8">
           {/* Header */}
           <div className="flex items-center mb-4 relative">
             <button 
@@ -929,9 +971,9 @@ export function ChallengesPage({
             })}
           </div>
 
-          {/* 2-Column Mobile Grid of ALL Recommended Games */}
+          {/* Responsive Grid of ALL Recommended Games */}
           {allFilteredViewCards.length > 0 ? (
-            <div className="grid grid-cols-2 gap-3 mb-6">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
               {allFilteredViewCards.map((card) => (
                 <div
                   key={card.id}
@@ -997,7 +1039,7 @@ export function ChallengesPage({
   if (subView === 'focus-plan') {
     return (
       <div className="bg-[#07090e] text-white">
-        <div className="max-w-md mx-auto px-4 pt-4 sm:px-6">
+        <div className="w-full max-w-5xl mx-auto px-4 pt-3 sm:px-6 sm:pt-4 lg:px-8">
           {/* Header */}
           <div className="flex items-center mb-5 relative">
             <button 
@@ -1103,8 +1145,9 @@ export function ChallengesPage({
             </button>
           </div>
 
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
           {/* Today's Goal */}
-          <div className="bg-[#0f141d] rounded-3xl p-5 sm:p-6 border border-white/5 mb-5">
+          <div className="bg-[#0f141d] rounded-3xl p-5 sm:p-6 border border-white/5">
             <div className="flex items-center gap-2.5 mb-5">
               <div className="w-7 h-7 rounded-full bg-purple-500/20 border border-purple-500/40 flex items-center justify-center">
                 <Target className="w-4 h-4 text-purple-400" />
@@ -1191,7 +1234,7 @@ export function ChallengesPage({
           </div>
 
           {/* Recommended Focus Games */}
-          <div className="bg-[#0f141d] rounded-3xl p-5 sm:p-6 border border-white/5 mb-5">
+          <div className="bg-[#0f141d] rounded-3xl p-5 sm:p-6 border border-white/5 mb-5 lg:mb-0">
             <div className="flex items-center gap-2.5 mb-5">
               <Sparkles className="w-5 h-5 text-purple-400 fill-purple-400/20" />
               <h2 className="text-[16px] sm:text-[17px] font-bold text-white tracking-wide">Recommended Focus Games</h2>
@@ -1200,13 +1243,13 @@ export function ChallengesPage({
             <div className="space-y-3">
               {allChallengeCards.slice(0, 3).map((item) => (
                 <div key={item.id} className="bg-[#141b27] rounded-2xl p-3 sm:p-4 border border-white/5 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
                     <div className={`w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center shrink-0 border ${item.iconBg}`}>
                       {item.icon}
                     </div>
-                    <div>
-                      <h3 className="text-[14px] font-bold text-white mb-0.5">{item.title}</h3>
-                      <p className="text-[11px] text-[#9ca3af]">{item.subtitle}</p>
+                    <div className="min-w-0">
+                      <h3 className="text-[14px] font-bold text-white mb-0.5 truncate">{item.title}</h3>
+                      <p className="text-[11px] text-[#9ca3af] truncate">{item.subtitle}</p>
                     </div>
                   </div>
                   <button 
@@ -1219,17 +1262,18 @@ export function ChallengesPage({
               ))}
             </div>
           </div>
+          </div>
         </div>
       </div>
     );
   }
 
   // =========================================================================
-  // MAIN VIEW: CHALLENGES HUB (Mobile-First Layout)
+  // MAIN VIEW: CHALLENGES HUB (Unified Mobile-First & Tablet/Desktop Layout)
   // =========================================================================
   return (
     <div className="bg-[#07090e] text-white select-none">
-      <div className="max-w-md mx-auto px-4 pt-3 sm:px-6 sm:pt-4">
+      <div className="w-full max-w-5xl mx-auto px-4 pt-3 sm:px-6 sm:pt-4 lg:px-8">
 
         {/* 1. Page Title Header & Concentric Target Logo */}
         <div className="flex items-center justify-between mb-3.5 mt-1">
@@ -1255,7 +1299,7 @@ export function ChallengesPage({
         </div>
 
         {/* 2. Filter Pills Navigation Bar */}
-        <div className="flex items-center gap-2 overflow-x-auto hide-scrollbar py-1.5 mb-4 -mx-4 px-4 sm:mx-0 sm:px-0">
+        <div className="flex items-center gap-2 overflow-x-auto md:flex-wrap hide-scrollbar py-1.5 mb-4 -mx-4 px-4 sm:mx-0 sm:px-0">
           {[
             { id: 'all', label: 'All' },
             { id: 'popular', label: 'Popular' },
@@ -1311,7 +1355,7 @@ export function ChallengesPage({
                   <span className="text-white">7-Day </span>
                   <span className="text-[#00D68F] drop-shadow-[0_0_12px_rgba(0,214,143,0.4)]">Focus Plan</span>
                 </h2>
-                <p className="text-[12px] sm:text-[13px] text-white/70 leading-relaxed mb-4 line-clamp-2 max-w-[200px]">
+                <p className="text-[12px] sm:text-[13px] md:text-[14px] text-white/70 leading-relaxed mb-4 line-clamp-2 max-w-[240px] sm:max-w-lg">
                   Build better focus with daily challenges and track your progress.
                 </p>
 
@@ -1406,7 +1450,7 @@ export function ChallengesPage({
                 <h2 className="text-[20px] sm:text-[22px] font-black text-white tracking-tight mb-1">
                   Today's Challenge
                 </h2>
-                <p className="text-[12px] sm:text-[13px] text-white/70 mb-3.5 max-w-[200px]">
+                <p className="text-[12px] sm:text-[13px] md:text-[14px] text-white/70 mb-3.5 max-w-[220px] sm:max-w-md">
                   Complete today's challenge and earn bonus XP!
                 </p>
                 <button 
@@ -1456,12 +1500,12 @@ export function ChallengesPage({
             </button>
           </div>
 
-          {/* Horizontal Snap Scroll Cards (bleed to mobile screen edge) */}
-          <div className="flex gap-3 overflow-x-auto hide-scrollbar pb-1.5 -mx-4 px-4 sm:mx-0 sm:px-0 snap-x">
+          {/* Horizontal Snap Scroll Cards on mobile; Responsive Grid on tablet/laptop */}
+          <div className="flex gap-3 overflow-x-auto hide-scrollbar pb-1.5 -mx-4 px-4 sm:mx-0 sm:px-0 snap-x md:grid md:grid-cols-3 lg:grid-cols-4 md:gap-4 md:overflow-visible">
             {carouselCards.map((card) => (
               <div
                 key={card.id}
-                className={`w-[138px] sm:w-[146px] shrink-0 rounded-2xl p-3 sm:p-3.5 border flex flex-col justify-between snap-start transition-all hover:scale-[1.02] active:scale-[0.98] ${card.bgCard}`}
+                className={`w-[140px] sm:w-[152px] md:w-full shrink-0 rounded-2xl p-3 sm:p-3.5 border flex flex-col justify-between snap-start transition-all hover:scale-[1.02] active:scale-[0.98] ${card.bgCard}`}
               >
                 <div>
                   <div className="flex items-center justify-between mb-2.5">
@@ -1490,14 +1534,14 @@ export function ChallengesPage({
               </div>
             ))}
 
-            {/* "View All (16)" Card at the end of Carousel */}
+            {/* "View All" Card at the end of Carousel / Grid */}
             <div
               onClick={() => {
                 setSubView('all-recommended');
                 setSearchQuery('');
                 setCategoryFilter('all');
               }}
-              className="w-[124px] sm:w-[136px] shrink-0 rounded-2xl p-3 sm:p-3.5 border border-[#00D68F]/30 bg-gradient-to-b from-[#0a1e17]/90 to-[#05110d] flex flex-col items-center justify-center text-center snap-start transition-all hover:scale-[1.02] active:scale-95 cursor-pointer shadow-lg group"
+              className="w-[124px] sm:w-[136px] md:w-full shrink-0 rounded-2xl p-3 sm:p-3.5 border border-[#00D68F]/30 bg-gradient-to-b from-[#0a1e17]/90 to-[#05110d] flex flex-col items-center justify-center text-center snap-start transition-all hover:scale-[1.02] active:scale-95 cursor-pointer shadow-lg group min-h-[140px]"
             >
               <div className="w-10 h-10 rounded-full bg-[#00D68F]/15 border border-[#00D68F]/40 flex items-center justify-center mb-2 text-[#00D68F] group-hover:scale-110 transition-transform">
                 <ArrowRight className="w-5 h-5 stroke-[2.5]" />
@@ -1508,8 +1552,10 @@ export function ChallengesPage({
           </div>
         </div>
 
+        {/* 5 & 6. Today's Challenge + Your Active Challenges (stacked on mobile, side-by-side on desktop) */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         {/* 5. Section: Today's Challenge (Pattern Puzzle) */}
-        <div className="mb-6">
+        <div>
           <div className="flex items-center justify-between mb-1">
             <div className="flex items-center gap-2">
               <Trophy className="w-4 h-4 text-amber-400" />
@@ -1567,7 +1613,7 @@ export function ChallengesPage({
             {/* Play Now Button */}
             <button
               onClick={() => onPlay('pattern-logic')}
-              className="px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-[#00D68F] hover:bg-[#05b378] text-black font-extrabold text-[12px] sm:text-[13px] shadow-[0_0_15px_rgba(0,214,143,0.35)] shrink-0 transition-transform active:scale-95 cursor-pointer"
+              className="px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-[#00D68F] hover:bg-[#05b378] text-black font-extrabold text-[11px] sm:text-[13px] shadow-[0_0_15px_rgba(0,214,143,0.35)] shrink-0 transition-transform active:scale-95 cursor-pointer whitespace-nowrap"
             >
               Play Now
             </button>
@@ -1575,7 +1621,7 @@ export function ChallengesPage({
         </div>
 
         {/* 6. Section: Your Active Challenges */}
-        <div className="mb-6">
+        <div>
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <Trophy className="w-4 h-4 text-emerald-400" />
@@ -1619,7 +1665,7 @@ export function ChallengesPage({
                 </p>
 
                 {/* 7 Stepper Dots */}
-                <div className="flex items-center gap-1.5 sm:gap-2">
+                <div className="flex items-center gap-1 min-[375px]:gap-1.5 sm:gap-2">
                   {[1, 2, 3, 4, 5, 6, 7].map((d) => {
                     const isDone = completedPlanDays.includes(d);
                     const isCurrent = d === activePlanDay;
@@ -1659,9 +1705,9 @@ export function ChallengesPage({
             </div>
 
             {/* Circular Progress & Continue Button */}
-            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
               <div className="relative w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center">
-                <svg className="w-9 h-9 sm:w-10 sm:h-10 -rotate-90">
+                <svg className="w-9 h-9 sm:w-10 sm:h-10 -rotate-90" viewBox="0 0 36 36">
                   <circle cx="18" cy="18" r="14" stroke="#1f293d" strokeWidth="2.5" fill="none" />
                   <circle 
                     cx="18" 
@@ -1684,12 +1730,13 @@ export function ChallengesPage({
                   e.stopPropagation();
                   setSubView('focus-plan');
                 }}
-                className="px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-[#00D68F] hover:bg-[#05b378] text-black font-extrabold text-[11px] sm:text-[12px] shadow-[0_0_12px_rgba(0,214,143,0.3)] transition-all cursor-pointer active:scale-95"
+                className="px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-[#00D68F] hover:bg-[#05b378] text-black font-extrabold text-[11px] sm:text-[12px] shadow-[0_0_12px_rgba(0,214,143,0.3)] transition-all cursor-pointer active:scale-95 whitespace-nowrap"
               >
                 Continue
               </button>
             </div>
           </div>
+        </div>
         </div>
 
         {/* 7. Section: Challenge Categories */}
@@ -1709,12 +1756,12 @@ export function ChallengesPage({
             </button>
           </div>
 
-          {/* 4 Category Cards in Mobile 2x2 Grid */}
-          <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+          {/* 4 Category Cards: 2x2 Grid on mobile, 4-across on tablet/laptop */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3.5">
             {categories.map((cat) => (
               <div
                 key={cat.id}
-                onClick={onOpenCategories}
+                onClick={() => onSelectCategory ? onSelectCategory(cat.filterCategory) : onOpenCategories?.()}
                 className="bg-[#0e141e]/90 hover:bg-[#131b28] border border-white/5 hover:border-white/15 rounded-2xl p-3 sm:p-3.5 flex items-center gap-2.5 sm:gap-3 transition-all cursor-pointer group active:scale-[0.98]"
               >
                 <div className={`w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center shrink-0 border transition-transform group-hover:scale-105 ${cat.iconBg}`}>
@@ -1823,7 +1870,7 @@ export function ChallengesPage({
                 {/* Play Now Button (Launches the specific game) */}
                 <button
                   onClick={() => onPlay(currentSlide.gameId)}
-                  className="px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-[#00D68F] hover:bg-[#05b378] text-black font-extrabold text-[12px] sm:text-[13px] shadow-[0_0_15px_rgba(0,214,143,0.35)] shrink-0 transition-transform active:scale-95 cursor-pointer"
+                  className="px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-[#00D68F] hover:bg-[#05b378] text-black font-extrabold text-[11px] sm:text-[13px] shadow-[0_0_15px_rgba(0,214,143,0.35)] shrink-0 transition-transform active:scale-95 cursor-pointer whitespace-nowrap"
                 >
                   Play Now
                 </button>

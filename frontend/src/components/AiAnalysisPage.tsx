@@ -97,8 +97,8 @@ export default function AiAnalysisPage({ onBack }: { onBack: () => void }) {
   return (
     <div className="flex flex-col h-[100dvh] bg-[#050505] font-sans text-white relative z-50">
       {/* Header */}
-      <div className="flex items-center justify-between px-6 py-5 shrink-0 bg-[#050505] z-10">
-        <button onClick={onBack} className="w-10 h-10 flex items-center justify-center -ml-2 text-white">
+      <div className="w-full max-w-5xl mx-auto flex items-center justify-between px-4 sm:px-6 lg:px-8 py-4 sm:py-5 shrink-0 bg-[#050505] z-10">
+        <button onClick={onBack} className="w-10 h-10 flex items-center justify-center -ml-2 text-white cursor-pointer">
           <ChevronLeft className="w-6 h-6" />
         </button>
         <span className="font-bold text-[18px]">AI Analysis</span>
@@ -107,16 +107,16 @@ export default function AiAnalysisPage({ onBack }: { onBack: () => void }) {
         </button>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-6 pb-24 space-y-4">
+      <div className="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 pb-24 space-y-4 w-full max-w-5xl mx-auto">
         
         {/* Radar Chart Card */}
-        <div className="pt-2 pb-6 flex flex-col items-center">
+        <div className="pt-2 pb-4 sm:pb-6 flex flex-col items-center">
           <h2 className="text-[17px] font-bold text-white mb-1 tracking-tight">Your Cognitive Overview</h2>
           <p className="text-[13px] text-white/50 mb-4 font-medium">Updated today</p>
           
-          <div className="w-full h-[380px]">
+          <div className="w-full max-w-xl h-[300px] sm:h-[380px]">
             <ResponsiveContainer width="100%" height="100%">
-              <RadarChart cx="50%" cy="50%" outerRadius="65%" data={data}>
+              <RadarChart cx="50%" cy="50%" outerRadius="58%" data={data}>
                 <defs>
                   <linearGradient id="radarGradient" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor="#f472b6" stopOpacity={0.8} />
@@ -143,36 +143,38 @@ export default function AiAnalysisPage({ onBack }: { onBack: () => void }) {
           </div>
         </div>
 
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Strengths */}
-        <div className="bg-[#121217] border border-white/5 rounded-2xl p-5 relative overflow-hidden">
+        <div className="bg-[#121217] border border-white/5 rounded-2xl p-4 sm:p-5 relative overflow-hidden">
           <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-[#22c55e]/80 to-[#10b981]/10 rounded-l-2xl"></div>
           <div className="flex items-center gap-3 mb-2">
             <BrainCircuit className="w-5 h-5 text-[#22c55e]" />
             <span className="font-bold text-[#22c55e] text-[15px]">Strengths</span>
           </div>
-          <p className="text-[#a1a1aa] text-[15px] font-medium leading-relaxed">
+          <p className="text-[#a1a1aa] text-sm sm:text-[15px] font-medium leading-relaxed">
             {strengths}
           </p>
         </div>
 
         {/* Needs Improvement */}
-        <div className="bg-[#121217] border border-white/5 rounded-2xl p-5 relative overflow-hidden">
+        <div className="bg-[#121217] border border-white/5 rounded-2xl p-4 sm:p-5 relative overflow-hidden">
           <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-[#ef4444]/80 to-[#f43f5e]/10 rounded-l-2xl"></div>
           <div className="flex items-center gap-3 mb-2">
             <Activity className="w-5 h-5 text-[#ef4444]" />
             <span className="font-bold text-[#ef4444] text-[15px]">Needs Improvement</span>
           </div>
-          <p className="text-[#a1a1aa] text-[15px] font-medium leading-relaxed">
+          <p className="text-[#a1a1aa] text-sm sm:text-[15px] font-medium leading-relaxed">
             {weaknesses}
           </p>
         </div>
+        </div>
 
-        <div className="bg-[#121217] border border-white/5 rounded-2xl p-5 mt-4">
+        <div className="bg-[#121217] border border-white/5 rounded-2xl p-4 sm:p-5 mt-4">
           <div className="flex items-center gap-3 mb-4">
             <Activity className="w-5 h-5 text-[#8b5cf6]" />
             <span className="font-bold text-[#8b5cf6] text-[15px]">Detailed Scores</span>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
             {data.map((item, index) => (
               <div key={index} className="flex flex-col bg-[#1c1c24] p-3 rounded-xl border border-white/5">
                 <span className="text-[12px] font-medium text-white/50 mb-1">{item.subject}</span>
