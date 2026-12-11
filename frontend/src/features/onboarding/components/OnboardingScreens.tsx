@@ -197,7 +197,7 @@ export const OnboardingScreens: React.FC<OnboardingScreensProps> = ({ onLogin })
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -50 }}
             transition={{ duration: 0.3, ease: "easeOut" }}
-            className="w-full max-w-md mx-auto flex flex-col items-center relative z-50 pointer-events-none"
+            className="w-full max-w-2xl mx-auto flex flex-col items-center relative z-50 pointer-events-none"
           >
              <div className="pointer-events-auto w-full">
                {slides[currentSlide].content}
@@ -208,7 +208,7 @@ export const OnboardingScreens: React.FC<OnboardingScreensProps> = ({ onLogin })
 
       {/* Bottom Login Button / Pagination */}
       <div className="absolute bottom-0 left-0 right-0 p-6 z-50 bg-gradient-to-t from-[#0a0a0f] via-[#0a0a0f] to-transparent pt-10">
-        <div className="w-full max-w-md mx-auto">
+        <div className="w-full max-w-2xl mx-auto">
           {/* Bottom Dots */}
           <div className="flex justify-between items-center mt-6">
             <div className="flex justify-center gap-2">

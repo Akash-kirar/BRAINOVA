@@ -269,7 +269,20 @@ export const translations: Record<Language, any> = {
     "chooseLanguageDesc": "Choose your preferred language to continue.",
     "creatingPlan": "Creating your personalized training plan based on your answers.",
     "planReady": "Your Plan is Ready!",
-    "planReadyDesc": "We've created a personalized training plan to help you achieve your goals."
+    "planReadyDesc": "We've created a personalized training plan to help you achieve your goals.",
+    "gamesPlayed": "Games Played",
+    "dailyStreak": "Daily Streak",
+    "days": "days",
+    "goodMorning": "Good morning",
+    "goodAfternoon": "Good afternoon",
+    "goodEvening": "Good evening",
+    "goodNight": "Good night",
+    "Achievements": "Achievements",
+    "Rankings": "Rankings",
+    "logicGames": "Logic Games",
+    "mathGames": "Math Games",
+    "reactionSpeed": "Reaction Speed",
+    "languageWord": "Language & Word"
   },
   "hi": {
     "challenges": "चुनौतियाँ",

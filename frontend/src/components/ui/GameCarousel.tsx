@@ -1,5 +1,5 @@
 import React, { useRef, useState, useEffect } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 
 interface GameCarouselProps {
   children: React.ReactNode;
@@ -15,7 +15,7 @@ export default function GameCarousel({ children, className = '' }: GameCarouselP
     if (!scrollRef.current) return;
     const { scrollLeft, scrollWidth, clientWidth } = scrollRef.current;
     
-    setIsScrollable(scrollWidth > clientWidth);
+    setIsScrollable(scrollWidth > clientWidth + 8);
 
     if (scrollLeft > 20 && !hasScrolled) {
       setHasScrolled(true);
@@ -24,7 +24,6 @@ export default function GameCarousel({ children, className = '' }: GameCarouselP
 
   useEffect(() => {
     checkScroll();
-    // Re-check after a short delay to ensure layout is complete
     const timeout = setTimeout(checkScroll, 100);
     window.addEventListener('resize', checkScroll);
     return () => {
@@ -32,6 +31,11 @@ export default function GameCarousel({ children, className = '' }: GameCarouselP
       window.removeEventListener('resize', checkScroll);
     };
   }, [children]);
+
+  const handleScrollNext = () => {
+    if (!scrollRef.current) return;
+    scrollRef.current.scrollBy({ left: 240, behavior: 'smooth' });
+  };
 
   return (
     <div className="relative group">
@@ -45,12 +49,14 @@ export default function GameCarousel({ children, className = '' }: GameCarouselP
       </div>
 
       {isScrollable && !hasScrolled && (
-        <div className="absolute right-4 top-1/2 -translate-y-1/2 z-20 pointer-events-none">
-          <ArrowRight 
-            className="w-10 h-10 text-orange-500 animate-bounce-x drop-shadow-[0_0_12px_rgba(249,115,22,0.9)]" 
-            strokeWidth={2.5} 
-          />
-        </div>
+        <button
+          type="button"
+          onClick={handleScrollNext}
+          aria-label="Scroll more games"
+          className="absolute right-1 top-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-[#0d111a]/90 border border-white/15 text-white/80 hover:text-white flex items-center justify-center shadow-md backdrop-blur-sm md:hidden cursor-pointer"
+        >
+          <ChevronRight className="w-4 h-4" />
+        </button>
       )}
     </div>
   );

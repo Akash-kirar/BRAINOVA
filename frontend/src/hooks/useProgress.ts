@@ -325,9 +325,33 @@ export function useProgress() {
     });
   };
 
+  const awardBonus = (title: string, xpAmount: number, coinsAmount: number = 0) => {
+    const now = new Date();
+    setStats(prev => {
+      const newStats = normalizeStats(prev);
+      if (xpAmount > 0) {
+        newStats.totalXp = (newStats.totalXp || 0) + xpAmount;
+      }
+      if (coinsAmount > 0) {
+        newStats.novaCoins = (newStats.novaCoins || 0) + coinsAmount;
+      }
+      newStats.rewardsHistory.unshift({
+        id: Math.random().toString(36).substring(2, 9),
+        title,
+        amount: coinsAmount > 0 ? coinsAmount : xpAmount,
+        date: now.toISOString(),
+      });
+      if (newStats.rewardsHistory.length > 50) {
+        newStats.rewardsHistory = newStats.rewardsHistory.slice(0, 50);
+      }
+      return newStats;
+    });
+  };
+
   return {
     stats,
     sessions,
     recordGame,
+    awardBonus,
   };
 }

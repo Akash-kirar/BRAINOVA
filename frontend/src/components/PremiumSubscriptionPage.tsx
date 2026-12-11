@@ -74,14 +74,14 @@ export default function PremiumSubscriptionPage({ onBack, onSkip, onSuccess }: {
       <div className="absolute top-32 right-32 w-2 h-2 bg-blue-400 rounded-sm rotate-45 opacity-40"></div>
 
       {/* Header */}
-      <div className="flex items-center justify-between px-6 py-5 shrink-0 z-10 relative">
+      <div className="w-full max-w-3xl mx-auto flex items-center justify-between px-4 sm:px-6 py-4 sm:py-5 shrink-0 z-10 relative">
         <button onClick={onBack} className="w-10 h-10 flex items-center justify-center -ml-2 text-white/90">
           <ChevronLeft className="w-6 h-6" />
         </button>
 
       </div>
 
-      <div className="flex-1 overflow-y-auto px-6 pb-32 flex flex-col relative z-10">
+      <div className="flex-1 overflow-y-auto px-4 sm:px-6 pb-36 flex flex-col relative z-10 w-full max-w-3xl mx-auto">
         
         {/* Crown Icon */}
         <div className="flex justify-center mb-6">
@@ -163,8 +163,8 @@ export default function PremiumSubscriptionPage({ onBack, onSkip, onSuccess }: {
       </div>
 
       {/* Bottom Sticky action */}
-      <div className="absolute bottom-0 left-0 right-0 p-6 pt-10 bg-gradient-to-t from-[#0c0914] via-[#0c0914] to-transparent z-20 flex flex-col items-center">
-        <button onClick={handlePayment} className="w-full bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-500 hover:from-violet-500 hover:via-fuchsia-500 hover:to-pink-400 shadow-[0_0_25px_rgba(217,70,239,0.4)] hover:shadow-[0_0_35px_rgba(217,70,239,0.6)] text-white font-bold py-4 rounded-full text-[18px] hover:-translate-y-1 transition-all mb-4">
+      <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-6 pt-10 bg-gradient-to-t from-[#0c0914] via-[#0c0914] to-transparent z-20 flex flex-col items-center">
+        <button onClick={handlePayment} className="w-full max-w-3xl mx-auto bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-500 hover:from-violet-500 hover:via-fuchsia-500 hover:to-pink-400 shadow-[0_0_25px_rgba(217,70,239,0.4)] hover:shadow-[0_0_35px_rgba(217,70,239,0.6)] text-white font-bold py-3.5 sm:py-4 rounded-full text-base sm:text-[18px] hover:-translate-y-1 transition-all mb-3 sm:mb-4 cursor-pointer">
           Proceed to Payment
         </button>
         <p className="text-white/40 text-[14px]">Cancel anytime</p>

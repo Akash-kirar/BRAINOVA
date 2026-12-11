@@ -83,32 +83,32 @@ export default function RecommendedTraining({ onPlay, sessions = [] }: Recommend
     <div className="w-full">
       <div className="flex items-center gap-2 mb-4">
         <Sparkles className="w-5 h-5 text-[#a855f7]" />
-        <h3 className="text-lg font-bold text-white">Ai Recommended Training</h3>
+        <h3 className="text-lg sm:text-[20px] font-bold text-white">AI Recommended Training</h3>
       </div>
       
-      <div className="space-y-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
         {recommendations.map((item) => (
           <div 
             key={item.id}
             onClick={() => onPlay && onPlay(item.gameId)}
-            className="flex justify-between items-center bg-[#252528] rounded-2xl p-4 cursor-pointer hover:bg-[#2d2d30] transition-colors shadow-sm"
+            className="flex justify-between items-center bg-[#181922] border border-white/[0.06] rounded-2xl p-3.5 sm:p-4 cursor-pointer hover:bg-[#1e202c] hover:border-white/15 transition-colors shadow-sm group gap-3"
           >
-            <div className="flex items-center gap-4">
-              <div className={`w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 ${item.iconBg}`}>
+            <div className="flex items-center gap-3 min-w-0 flex-1">
+              <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${item.iconBg}`}>
                 {item.icon}
               </div>
-              <div className="text-left">
-                <div className="flex items-center gap-2">
-                  <h4 className="font-bold text-[18px] text-white tracking-tight mb-0.5">{item.name}</h4>
+              <div className="text-left min-w-0 flex-1">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <h4 className="font-bold text-[15px] sm:text-base text-white tracking-tight mb-0.5 line-clamp-1">{item.name}</h4>
                   {item.isPremium && (
-                    <Crown className="w-5 h-5 text-[#f59e0b]" />
+                    <Crown className="w-4 h-4 text-[#f59e0b] shrink-0" />
                   )}
                 </div>
-                <p className="text-[13px] text-white/50">{item.category} • Area for improvement</p>
+                <p className="text-xs text-white/50 truncate">{item.category} • Focus area</p>
               </div>
             </div>
-            <div className="shrink-0 flex items-center justify-center mr-1">
-              <Play className="w-6 h-6 text-white/40 group-hover:text-white transition-colors pl-1" strokeWidth={1.5} />
+            <div className="shrink-0 w-8 h-8 rounded-full bg-white/[0.05] group-hover:bg-white/10 flex items-center justify-center transition-colors">
+              <Play className="w-4 h-4 text-white/60 group-hover:text-white transition-colors ml-0.5" strokeWidth={2} />
             </div>
           </div>
         ))}

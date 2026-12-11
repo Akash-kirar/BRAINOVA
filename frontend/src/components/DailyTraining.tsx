@@ -107,7 +107,7 @@ export default function DailyTraining({ onBack, onWorkoutComplete }: DailyTraini
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
-              className="flex-1 flex flex-col px-6 py-6"
+              className="flex-1 flex flex-col px-4 sm:px-6 py-4 sm:py-6 w-full max-w-3xl mx-auto"
             >
               <div className="flex items-center gap-4 mb-8">
                 <button onClick={onBack} className="p-2 -ml-2 rounded-full hover:bg-white/10 transition-colors">
@@ -203,7 +203,7 @@ export default function DailyTraining({ onBack, onWorkoutComplete }: DailyTraini
               key="summary"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="flex-1 flex flex-col items-center justify-center px-6"
+              className="flex-1 flex flex-col items-center justify-center px-4 sm:px-6 w-full max-w-xl mx-auto"
             >
               <div className="w-24 h-24 bg-emerald-500/20 rounded-full flex items-center justify-center mb-6 border border-emerald-500/30 relative">
                 <div className="absolute inset-0 bg-emerald-500/20 rounded-full blur-xl animate-pulse" />

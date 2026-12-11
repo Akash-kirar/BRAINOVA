@@ -72,24 +72,24 @@ export default function TodaysMission({ onPlay, onBack, sessions = [] }: TodaysM
   const completedCount = missions.filter(m => completedTypes.has(m.gameType)).length;
 
   return (
-    <div className="flex flex-col h-[100vh] bg-[#0a0a0c] text-white">
-      <div className="flex items-center gap-4 p-6 shrink-0">
+    <div className="flex flex-col h-[100dvh] bg-[#0a0a0c] text-white">
+      <div className="w-full max-w-3xl mx-auto flex items-center gap-3 sm:gap-4 px-4 sm:px-6 py-4 sm:py-6 shrink-0">
         <button 
           onClick={onBack}
-          className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-white/10 transition-colors"
+          className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-white/10 transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
         <span className="font-bold text-lg">Today's Mission</span>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-6 pb-20">
-        <div className="flex justify-between items-end mb-6 mt-4">
-          <h3 className="text-[28px] font-bold text-white leading-none tracking-tight">Today's Mission</h3>
-          <p className="text-white/50 text-[14px] font-medium mb-1">{completedCount}/3 completed</p>
+      <div className="flex-1 overflow-y-auto px-4 sm:px-6 pb-20 w-full max-w-3xl mx-auto">
+        <div className="flex justify-between items-end mb-5 sm:mb-6 mt-2 sm:mt-4 gap-2">
+          <h3 className="text-2xl sm:text-[28px] font-bold text-white leading-none tracking-tight">Today's Mission</h3>
+          <p className="text-white/50 text-xs sm:text-[14px] font-medium mb-0.5 shrink-0">{completedCount}/3 completed</p>
         </div>
 
-        <div className="space-y-4">
+        <div className="space-y-3 sm:space-y-4">
           {missions.map((mission) => {
             const isCompleted = completedTypes.has(mission.gameType);
             
@@ -97,15 +97,15 @@ export default function TodaysMission({ onPlay, onBack, sessions = [] }: TodaysM
               <div 
                 key={mission.id}
                 onClick={() => onPlay && onPlay(mission.gameId)}
-                className={`flex justify-between items-center bg-[#121215] rounded-[24px] p-5 border ${isCompleted ? 'border-[#2edd70]/30 bg-[#2edd70]/5' : 'border-white/5'} ${onPlay ? 'cursor-pointer hover:bg-white/5 transition-colors' : ''}`}
+                className={`flex justify-between items-center bg-[#121215] rounded-[20px] sm:rounded-[24px] p-4 sm:p-5 border ${isCompleted ? 'border-[#2edd70]/30 bg-[#2edd70]/5' : 'border-white/5'} ${onPlay ? 'cursor-pointer hover:bg-white/5 transition-colors' : ''}`}
               >
-                <div className="flex items-center gap-5">
-                  <div className={`w-[52px] h-[52px] rounded-[16px] flex items-center justify-center shrink-0 ${mission.iconBg}`}>
+                <div className="flex items-center gap-3.5 sm:gap-5 min-w-0">
+                  <div className={`w-12 h-12 sm:w-[52px] sm:h-[52px] rounded-2xl sm:rounded-[16px] flex items-center justify-center shrink-0 ${mission.iconBg}`}>
                     {mission.icon}
                   </div>
-                  <div className="text-left">
-                    <h4 className="font-bold text-[18px] text-white/90 leading-tight mb-1">{mission.name}</h4>
-                    <p className="text-[14px] text-white/40 font-medium">{mission.duration}</p>
+                  <div className="text-left min-w-0">
+                    <h4 className="font-bold text-base sm:text-[18px] text-white/90 leading-tight mb-1 truncate">{mission.name}</h4>
+                    <p className="text-xs sm:text-[14px] text-white/40 font-medium">{mission.duration}</p>
                   </div>
                 </div>
                 

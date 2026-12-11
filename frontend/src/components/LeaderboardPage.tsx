@@ -79,88 +79,88 @@ export default function LeaderboardPage({ onBack, profileName, entries, loading,
   return (
     <div className="flex flex-col h-[100dvh] bg-[#050505] font-sans text-white relative z-50">
       {/* Header */}
-      <div className="flex items-center px-6 py-5 shrink-0 bg-[#050505] z-10 sticky top-0">
-        <button onClick={onBack} className="w-10 h-10 flex items-center justify-center -ml-2 text-white">
+      <div className="w-full max-w-5xl mx-auto flex items-center px-4 sm:px-6 lg:px-8 py-4 sm:py-5 shrink-0 bg-[#050505] z-10 sticky top-0">
+        <button onClick={onBack} className="w-10 h-10 flex items-center justify-center -ml-2 text-white cursor-pointer">
           <ChevronLeft className="w-6 h-6" />
         </button>
         <span className="font-bold text-[18px]">Leaderboard</span>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-6 pb-24">
+      <div className="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 pb-24 w-full max-w-5xl mx-auto">
         {/* Podium */}
-        <div className="flex justify-center items-end gap-2 mb-8 mt-12 px-2">
+        <div className="flex justify-center items-end gap-2 sm:gap-4 mb-8 mt-6 sm:mt-10 px-1 sm:px-2 max-w-xl mx-auto">
           {/* Rank 2 */}
-          <div className="flex flex-col items-center flex-1">
+          <div className="flex flex-col items-center flex-1 min-w-0">
             {!rank2.isEmpty && (
               <div
-                className={`w-16 h-16 rounded-full border-2 ${rank2.isCurrentUser ? 'border-[#10b981]' : 'border-slate-300'} mb-2 relative overflow-hidden`}
+                className={`w-12 h-12 sm:w-16 sm:h-16 rounded-full border-2 ${rank2.isCurrentUser ? 'border-[#10b981]' : 'border-slate-300'} mb-2 relative overflow-hidden`}
               >
                 <UserAvatar src={rank2.image} name={rank2.name} userId={rank2.id} className="w-full h-full" />
               </div>
             )}
-            <div className="bg-gradient-to-b from-slate-700 to-[#121217] w-full rounded-t-2xl flex flex-col items-center pt-4 pb-8 h-[140px] border border-white/5">
-              <div className="w-6 h-6 rounded-full bg-slate-400 flex items-center justify-center text-white font-bold text-xs mb-2">
+            <div className="bg-gradient-to-b from-slate-700 to-[#121217] w-full rounded-t-2xl flex flex-col items-center pt-3 sm:pt-4 pb-6 sm:pb-8 px-1.5 h-[126px] sm:h-[140px] border border-white/5">
+              <div className="w-6 h-6 rounded-full bg-slate-400 flex items-center justify-center text-white font-bold text-xs mb-1.5 sm:mb-2 shrink-0">
                 2
               </div>
               {!rank2.isEmpty && (
                 <>
                   <h3
-                    className={`font-bold ${rank2.isCurrentUser ? 'text-[#10b981]' : 'text-white'} text-[16px] mb-1`}
+                    className={`font-bold ${rank2.isCurrentUser ? 'text-[#10b981]' : 'text-white'} text-xs sm:text-[16px] mb-1 truncate w-full text-center`}
                   >
                     {rank2.name}
                   </h3>
-                  <span className="text-[12px] text-white/50">{rank2.xp}</span>
+                  <span className="text-[10px] sm:text-[12px] text-white/50 truncate w-full text-center">{rank2.xp}</span>
                 </>
               )}
             </div>
           </div>
 
           {/* Rank 1 */}
-          <div className="flex flex-col items-center flex-1 z-10">
-            {!rank1.isEmpty && <Crown className="w-8 h-8 text-[#f59e0b] mb-1 fill-[#f59e0b]" />}
+          <div className="flex flex-col items-center flex-1 min-w-0 z-10">
+            {!rank1.isEmpty && <Crown className="w-6 h-6 sm:w-8 sm:h-8 text-[#f59e0b] mb-1 fill-[#f59e0b]" />}
             {!rank1.isEmpty && (
               <div
-                className={`w-20 h-20 rounded-full border-4 ${rank1.isCurrentUser ? 'border-[#10b981]' : 'border-[#f59e0b]'} mb-2 relative overflow-hidden`}
+                className={`w-16 h-16 sm:w-20 sm:h-20 rounded-full border-4 ${rank1.isCurrentUser ? 'border-[#10b981]' : 'border-[#f59e0b]'} mb-2 relative overflow-hidden`}
               >
                 <UserAvatar src={rank1.image} name={rank1.name} userId={rank1.id} className="w-full h-full" />
               </div>
             )}
-            <div className="bg-gradient-to-b from-yellow-700/80 to-[#121217] w-full rounded-t-2xl flex flex-col items-center justify-start pt-6 pb-12 h-[180px] shadow-[0_0_30px_rgba(245,158,11,0.15)] border border-yellow-500/20">
-              <div className="text-[#fcd34d] font-bold text-3xl mb-2">1</div>
+            <div className="bg-gradient-to-b from-yellow-700/80 to-[#121217] w-full rounded-t-2xl flex flex-col items-center justify-start pt-4 sm:pt-6 pb-8 sm:pb-12 px-1.5 h-[160px] sm:h-[180px] shadow-[0_0_30px_rgba(245,158,11,0.15)] border border-yellow-500/20">
+              <div className="text-[#fcd34d] font-bold text-2xl sm:text-3xl mb-1.5 sm:mb-2">1</div>
               {!rank1.isEmpty && (
                 <>
                   <h3
-                    className={`font-bold ${rank1.isCurrentUser ? 'text-[#10b981]' : 'text-white'} text-[18px] mb-1`}
+                    className={`font-bold ${rank1.isCurrentUser ? 'text-[#10b981]' : 'text-white'} text-sm sm:text-[18px] mb-1 truncate w-full text-center`}
                   >
                     {rank1.name}
                   </h3>
-                  <span className="text-[13px] text-white/70">{rank1.xp}</span>
+                  <span className="text-[11px] sm:text-[13px] text-white/70 truncate w-full text-center">{rank1.xp}</span>
                 </>
               )}
             </div>
           </div>
 
           {/* Rank 3 */}
-          <div className="flex flex-col items-center flex-1">
+          <div className="flex flex-col items-center flex-1 min-w-0">
             {!rank3.isEmpty && (
               <div
-                className={`w-16 h-16 rounded-full border-2 ${rank3.isCurrentUser ? 'border-[#10b981]' : 'border-orange-700'} mb-2 relative overflow-hidden`}
+                className={`w-12 h-12 sm:w-16 sm:h-16 rounded-full border-2 ${rank3.isCurrentUser ? 'border-[#10b981]' : 'border-orange-700'} mb-2 relative overflow-hidden`}
               >
                 <UserAvatar src={rank3.image} name={rank3.name} userId={rank3.id} className="w-full h-full" />
               </div>
             )}
-            <div className="bg-gradient-to-b from-orange-900/60 to-[#121217] w-full rounded-t-2xl flex flex-col items-center pt-4 pb-8 h-[120px] border border-orange-500/10">
-              <div className="w-6 h-6 rounded-full bg-orange-700 flex items-center justify-center text-white font-bold text-xs mb-2">
+            <div className="bg-gradient-to-b from-orange-900/60 to-[#121217] w-full rounded-t-2xl flex flex-col items-center pt-3 sm:pt-4 pb-6 sm:pb-8 px-1.5 h-[112px] sm:h-[120px] border border-orange-500/10">
+              <div className="w-6 h-6 rounded-full bg-orange-700 flex items-center justify-center text-white font-bold text-xs mb-1.5 sm:mb-2 shrink-0">
                 3
               </div>
               {!rank3.isEmpty && (
                 <>
                   <h3
-                    className={`font-bold ${rank3.isCurrentUser ? 'text-[#10b981]' : 'text-white'} text-[16px] mb-1`}
+                    className={`font-bold ${rank3.isCurrentUser ? 'text-[#10b981]' : 'text-white'} text-xs sm:text-[16px] mb-1 truncate w-full text-center`}
                   >
                     {rank3.name}
                   </h3>
-                  <span className="text-[12px] text-white/50">{rank3.xp}</span>
+                  <span className="text-[10px] sm:text-[12px] text-white/50 truncate w-full text-center">{rank3.xp}</span>
                 </>
               )}
             </div>
@@ -190,10 +190,10 @@ export default function LeaderboardPage({ onBack, profileName, entries, loading,
               >
                 <UserAvatar src={user.image} name={user.name} userId={user.id} className="w-full h-full" />
               </div>
-              <div className={`flex-1 font-bold ${user.isCurrentUser ? 'text-[#10b981]' : 'text-white'}`}>
+              <div className={`flex-1 min-w-0 font-bold truncate ${user.isCurrentUser ? 'text-[#10b981]' : 'text-white'}`}>
                 {user.name}
               </div>
-              <div className="text-[14px] text-white/60">{user.xp}</div>
+              <div className="text-xs sm:text-[14px] text-white/60 shrink-0">{user.xp}</div>
               <ChevronRight className="w-5 h-5 text-white/30" />
             </div>
           ))}

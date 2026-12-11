@@ -10,6 +10,8 @@ interface AiCoachViewProps {
   onPlayGame: (gameId: string) => void;
   profileName: string;
   onSend: () => void;
+  mode?: 'suggestions' | 'chat';
+  onModeChange?: (mode: 'suggestions' | 'chat') => void;
 }
 
 type Message = {
@@ -20,10 +22,18 @@ type Message = {
   timestamp?: string;
 };
 
-export default function AiCoachView({ profileName, onSend, onPlayGame, onOpenProfile }: AiCoachViewProps) {
+export default function AiCoachView({ profileName, onSend, onPlayGame, onOpenProfile, mode: controlledMode, onModeChange }: AiCoachViewProps) {
   const { stats, sessions } = useProgress();
   const [query, setQuery] = useState('');
-  const [mode, setMode] = useState<'suggestions' | 'chat'>('suggestions');
+  const [internalMode, setInternalMode] = useState<'suggestions' | 'chat'>('suggestions');
+  const mode = controlledMode ?? internalMode;
+  const setMode = (next: 'suggestions' | 'chat') => {
+    if (onModeChange) {
+      onModeChange(next);
+    } else {
+      setInternalMode(next);
+    }
+  };
   const [messages, setMessages] = useState<Message[]>([
     { id: 'initial', role: 'model', text: 'Hi! How can I help you improve today?', timestamp: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) }
   ]);
@@ -168,14 +178,14 @@ The user's preferred language code is '${speechLang}'. Please respond in that la
       className="flex flex-col h-full bg-[#0a0a0c] relative"
     >
       {mode === 'suggestions' ? (
-        <div className="flex-1 overflow-y-auto hide-scrollbar pb-32">
+        <div className="flex-1 overflow-y-auto hide-scrollbar pb-32 w-full max-w-5xl mx-auto">
           {/* Header */}
-          <div className="px-6 pt-6 pb-6 flex justify-between items-center">
-            <div className="flex flex-col">
-              <span className="text-2xl font-bold text-white mb-0.5">
+          <div className="px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-5 sm:pb-6 flex justify-between items-center gap-3">
+            <div className="flex flex-col min-w-0">
+              <span className="text-xl sm:text-2xl font-bold text-white mb-0.5 truncate">
                 Hi {profileName.split(' ')[0]} 👋
               </span>
-              <span className="text-[13.5px] text-white/80">
+              <span className="text-xs sm:text-[13.5px] text-white/80">
                 I'm Nova, here to help you think better and learn faster. 🚀
               </span>
             </div>
@@ -237,10 +247,10 @@ The user's preferred language code is '${speechLang}'. Please respond in that la
           </div>
 
           {/* My Information Button */}
-          <div className="px-6 flex justify-center -mt-2 mb-2">
+          <div className="px-4 sm:px-6 lg:px-8 flex justify-center -mt-2 mb-2">
             <button
               onClick={() => onOpenProfile && onOpenProfile()}
-              className="w-full max-w-[260px] bg-indigo-500/10 border border-indigo-500/30 text-indigo-400 font-bold rounded-2xl py-2.5 flex items-center justify-center gap-2 hover:bg-indigo-500/20 transition-colors shadow-sm"
+              className="w-full max-w-[260px] bg-indigo-500/10 border border-indigo-500/30 text-indigo-400 font-bold rounded-2xl py-2.5 flex items-center justify-center gap-2 hover:bg-indigo-500/20 transition-colors shadow-sm cursor-pointer"
             >
               <User className="w-5 h-5" />
               My Information
@@ -248,17 +258,17 @@ The user's preferred language code is '${speechLang}'. Please respond in that la
           </div>
 
           {/* Quick Actions */}
-          <div className="mt-8">
-            <div className="px-6 flex justify-between items-center mb-4">
+          <div className="mt-7 sm:mt-8">
+            <div className="px-4 sm:px-6 lg:px-8 flex justify-between items-center mb-4">
               <h3 className="text-[17px] font-bold text-white">Quick Actions</h3>
               <button 
                 onClick={() => setShowAllQuickActions(!showAllQuickActions)}
-                className="text-[13px] text-[#a855f7] font-medium flex items-center hover:text-[#c084fc] transition-colors"
+                className="text-[13px] text-[#a855f7] font-medium flex items-center hover:text-[#c084fc] transition-colors cursor-pointer"
               >
                 {showAllQuickActions ? 'Show less' : 'View all'} <ChevronRight className={`w-3.5 h-3.5 ml-0.5 transition-transform ${showAllQuickActions ? 'rotate-90' : ''}`} />
               </button>
             </div>
-            <div className={`px-6 ${showAllQuickActions ? 'grid grid-cols-2 gap-3' : 'flex gap-3 overflow-x-auto hide-scrollbar pb-2'}`}>
+            <div className={`px-4 sm:px-6 lg:px-8 ${showAllQuickActions ? 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3' : 'flex gap-3 overflow-x-auto hide-scrollbar pb-2 md:grid md:grid-cols-4 md:overflow-visible'}`}>
               {[
                 { title: 'Focus Plan', subtitle: 'Improve Concentration', icon: <Target className="w-7 h-7 text-[#a855f7]" />, color: 'bg-[#a855f7]' },
                 { title: 'Memory Booster', subtitle: 'Strengthen Memory', icon: <Brain className="w-7 h-7 text-[#10b981]" />, color: 'bg-[#10b981]' },
@@ -290,9 +300,9 @@ The user's preferred language code is '${speechLang}'. Please respond in that la
 
 
           {/* Start a Conversation */}
-          <div className="mt-8 px-6 pb-6">
+          <div className="mt-8 px-4 sm:px-6 lg:px-8 pb-6">
             <h3 className="text-[17px] font-bold text-white mb-4">Start a Conversation</h3>
-            <div className="space-y-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {[
                 { title: 'Create a 7-day focus plan', subtitle: 'Help me stay consistent', icon: <MessageSquare className="w-5 h-5 text-[#a855f7]" />, color: 'bg-[#a855f7]' },
                 { title: 'I want to improve my memory', subtitle: 'Give me exercises', icon: <Brain className="w-5 h-5 text-[#10b981]" />, color: 'bg-[#10b981]' },
@@ -321,8 +331,8 @@ The user's preferred language code is '${speechLang}'. Please respond in that la
       ) : (
         <div className="flex flex-col h-full bg-[#0a0a0c]">
           {/* Chat Header */}
-          <div className="flex items-center justify-between px-4 pt-6 pb-4 shrink-0 bg-[#0a0a0c] sticky top-0 z-20 w-full border-b border-white/5 shadow-md">
-            <div className="flex items-center gap-3">
+          <div className="flex items-center justify-between px-4 sm:px-6 pt-4 sm:pt-6 pb-4 shrink-0 bg-[#0a0a0c] sticky top-0 z-20 w-full border-b border-white/5 shadow-md">
+            <div className="w-full max-w-5xl mx-auto flex items-center gap-3">
               <button onClick={() => setMode('suggestions')} className="p-2 -ml-2 text-white/80 hover:text-white hover:bg-white/10 rounded-full transition-colors">
                 <ChevronLeft className="w-6 h-6" />
               </button>
@@ -343,7 +353,7 @@ The user's preferred language code is '${speechLang}'. Please respond in that la
           </div>
           
           {/* Chat Messages */}
-          <div className="flex-1 overflow-y-auto px-6 pt-6 pb-[120px] hide-scrollbar">
+          <div className="flex-1 overflow-y-auto px-4 sm:px-6 pt-6 pb-[120px] hide-scrollbar w-full max-w-5xl mx-auto">
             {messages.map((message) => {
               const isUser = message.role === 'user';
               const hasCalcPlan = message.text.includes('[CALC_PLAN]');

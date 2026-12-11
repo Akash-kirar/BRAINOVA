@@ -55,66 +55,66 @@ export default function GameDetailsView({
       <div className="absolute bottom-0 right-0 w-80 h-80 bg-blue-500/5 rounded-full blur-[120px] pointer-events-none" />
 
       {/* Header */}
-      <div className="flex items-center justify-between p-6 pb-2 relative z-10">
+      <div className="w-full max-w-3xl mx-auto flex items-center justify-between px-4 sm:px-6 pt-4 sm:pt-6 pb-2 relative z-10">
         <button 
           onClick={onClose}
-          className="w-10 h-10 flex items-center justify-start hover:opacity-70 transition-opacity"
+          className="w-10 h-10 flex items-center justify-start hover:opacity-70 transition-opacity cursor-pointer"
         >
           <ArrowLeft className="w-6 h-6 text-white" />
         </button>
-        <h1 className="text-xl font-bold text-white tracking-wide">Game Details</h1>
+        <h1 className="text-lg sm:text-xl font-bold text-white tracking-wide">Game Details</h1>
         <button className="w-10 h-10 flex items-center justify-end hover:opacity-70 transition-opacity">
           <MoreVertical className="w-5 h-5 text-white/80" />
         </button>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-6 pb-28 hide-scrollbar relative z-10">
+      <div className="flex-1 overflow-y-auto px-4 sm:px-6 pb-28 hide-scrollbar relative z-10 w-full max-w-3xl mx-auto">
         {/* Game Icon */}
-        <div className="flex justify-center mt-8 mb-10">
-          <div className={`relative w-48 h-48 rounded-full ${baseColorClass} flex items-center justify-center`}>
+        <div className="flex justify-center mt-4 sm:mt-8 mb-6 sm:mb-10">
+          <div className={`relative w-36 h-36 sm:w-48 sm:h-48 rounded-full ${baseColorClass} flex items-center justify-center`}>
             {/* Inner concentric rings */}
-            <div className="absolute inset-4 rounded-full border-[12px] border-black/10" />
-            <div className="absolute inset-10 rounded-full border-[12px] border-black/10" />
-            <div className="absolute inset-16 rounded-full bg-black/10" />
+            <div className="absolute inset-3 sm:inset-4 rounded-full border-[10px] sm:border-[12px] border-black/10" />
+            <div className="absolute inset-8 sm:inset-10 rounded-full border-[10px] sm:border-[12px] border-black/10" />
+            <div className="absolute inset-12 sm:inset-16 rounded-full bg-black/10" />
             
             {/* The icon itself, scaled up */}
-            <div className="scale-[4]">
+            <div className="scale-[3] sm:scale-[4]">
               {game.icon}
             </div>
           </div>
         </div>
 
         {/* Title and Category */}
-        <div className="text-center mb-5">
-          <h2 className="text-3xl font-bold text-white mb-2 tracking-tight">{game.title}</h2>
-          <p className="text-[15px] text-white/50">{game.category}</p>
+        <div className="text-center mb-4 sm:mb-5">
+          <h2 className="text-2xl sm:text-3xl font-bold text-white mb-1.5 sm:mb-2 tracking-tight">{game.title}</h2>
+          <p className="text-sm sm:text-[15px] text-white/50">{game.category}</p>
         </div>
 
         {/* Level Indicator */}
-        <div className="bg-[#0b1e15] border border-[#059669]/30 rounded-2xl py-3.5 px-4 mb-6 max-w-sm mx-auto">
-          <p className="text-center text-[#10b981] font-bold text-sm tracking-wide">
+        <div className="bg-[#0b1e15] border border-[#059669]/30 rounded-2xl py-3 px-4 mb-5 sm:mb-6 max-w-sm mx-auto">
+          <p className="text-center text-[#10b981] font-bold text-xs sm:text-sm tracking-wide">
             {difficultyLevel}
           </p>
         </div>
 
         {/* Description */}
-        <p className="text-center text-[14px] text-white/60 mb-6 max-w-sm mx-auto">
+        <p className="text-center text-xs sm:text-[14px] text-white/60 mb-5 sm:mb-6 max-w-md mx-auto">
           {game.description || `Train your ${game.category.toLowerCase()} skills with this interactive challenge.`}
         </p>
 
         {/* Stats Grid */}
-        <div className="grid grid-cols-3 gap-3 mb-8">
-          <div className="bg-[#111116] border border-white/5 rounded-3xl p-4 flex flex-col items-center justify-center">
+        <div className="grid grid-cols-3 gap-2.5 sm:gap-3 mb-7 sm:mb-8">
+          <div className="bg-[#111116] border border-white/5 rounded-2xl sm:rounded-3xl p-3 sm:p-4 flex flex-col items-center justify-center">
             <span className="text-[10px] text-white/40 mb-1">Best Score</span>
-            <span className="text-xl font-bold text-white tracking-tight">{stats.bestScore}</span>
+            <span className="text-lg sm:text-xl font-bold text-white tracking-tight">{stats.bestScore}</span>
           </div>
-          <div className="bg-[#111116] border border-white/5 rounded-3xl p-4 flex flex-col items-center justify-center">
+          <div className="bg-[#111116] border border-white/5 rounded-2xl sm:rounded-3xl p-3 sm:p-4 flex flex-col items-center justify-center">
             <span className="text-[10px] text-white/40 mb-1">Avg. Score</span>
-            <span className="text-xl font-bold text-white tracking-tight">{stats.avgScore}</span>
+            <span className="text-lg sm:text-xl font-bold text-white tracking-tight">{stats.avgScore}</span>
           </div>
-          <div className="bg-[#111116] border border-white/5 rounded-3xl p-4 flex flex-col items-center justify-center">
+          <div className="bg-[#111116] border border-white/5 rounded-2xl sm:rounded-3xl p-3 sm:p-4 flex flex-col items-center justify-center">
             <span className="text-[10px] text-white/40 mb-1">Accuracy</span>
-            <span className="text-xl font-bold text-white tracking-tight">{stats.accuracy}</span>
+            <span className="text-lg sm:text-xl font-bold text-white tracking-tight">{stats.accuracy}</span>
           </div>
         </div>
 
@@ -157,8 +157,8 @@ export default function GameDetailsView({
       </div>
 
       {/* Action Buttons */}
-      <div className="fixed bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-[#070710] via-[#070710] to-transparent z-20">
-        <div className="flex gap-4">
+      <div className="fixed bottom-0 left-0 right-0 p-4 sm:p-6 bg-gradient-to-t from-[#070710] via-[#070710] to-transparent z-20">
+        <div className="flex gap-3 sm:gap-4 max-w-3xl mx-auto">
           <button 
             onClick={() => onPlay(difficulty)}
             className="flex-1 flex items-center justify-center gap-2 bg-gradient-to-r from-[#ff6b2b] via-[#ec4899] to-[#8b5cf6] text-white font-bold text-lg py-4 rounded-2xl shadow-[0_4px_20px_rgba(236,72,153,0.3)] hover:opacity-90 active:scale-[0.98] transition-all"
