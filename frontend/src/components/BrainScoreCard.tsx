@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { motion } from 'motion/react';
 import { ChevronRight } from 'lucide-react';
+import { calculateBrainScore, getLocalDateString } from '../lib/stats';
 
 interface BrainScoreCardProps {
   stats?: any;
@@ -8,17 +9,8 @@ interface BrainScoreCardProps {
 }
 
 export default function BrainScoreCard({ onClick, stats }: BrainScoreCardProps) {
-  // Calculate average of high scores
-  const score = stats && stats.highScores 
-    ? Math.round((
-        (stats.highScores.memory || 0) + 
-        (stats.highScores.focus || 0) + 
-        (stats.highScores.logic || 0) + 
-        (stats.highScores.math || 0) + 
-        (stats.highScores.speed || 0) + 
-        (stats.highScores.language || 0)
-      ) / 6)
-    : 0;
+  // Calculate composite brain score consistently across all 10 categories
+  const score = calculateBrainScore(stats?.highScores);
     
   const radius = 45;
   const circumference = 2 * Math.PI * radius;
@@ -27,10 +19,10 @@ export default function BrainScoreCard({ onClick, stats }: BrainScoreCardProps) 
 
   // Calculate stats for today vs yesterday
   const { diffPercent, trendMessage, chartData } = useMemo(() => {
-    const todayStr = new Date().toISOString().split('T')[0];
+    const todayStr = getLocalDateString();
     const yesterdayDate = new Date();
     yesterdayDate.setDate(yesterdayDate.getDate() - 1);
-    const yesterdayStr = yesterdayDate.toISOString().split('T')[0];
+    const yesterdayStr = getLocalDateString(yesterdayDate);
 
     const todayScore = stats?.weeklyPerformance?.find((p: any) => p.date === todayStr)?.score || 0;
     const yesterdayScore = stats?.weeklyPerformance?.find((p: any) => p.date === yesterdayStr)?.score || 0;
@@ -59,7 +51,7 @@ export default function BrainScoreCard({ onClick, stats }: BrainScoreCardProps) 
     const last7Days = Array.from({ length: 7 }).map((_, i) => {
       const d = new Date();
       d.setDate(d.getDate() - (6 - i));
-      return d.toISOString().split('T')[0];
+      return getLocalDateString(d);
     });
 
     const points = last7Days.map((dateStr, i) => {

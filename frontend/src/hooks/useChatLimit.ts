@@ -9,10 +9,19 @@ export function useChatLimit() {
   const [isPro, setIsPro] = useState(false);
 
   useEffect(() => {
-    // Check if user is pro
-    const proStatus = localStorage.getItem('brainova_is_pro') === 'true';
-    setIsPro(proStatus);
+    const syncProStatus = () => {
+      setIsPro(localStorage.getItem('brainova_is_pro') === 'true');
+    };
+    syncProStatus();
+    window.addEventListener('storage', syncProStatus);
+    window.addEventListener('brainova:pro-updated', syncProStatus);
+    return () => {
+      window.removeEventListener('storage', syncProStatus);
+      window.removeEventListener('brainova:pro-updated', syncProStatus);
+    };
+  }, []);
 
+  useEffect(() => {
     const monthStr = new Date().toISOString().slice(0, 7); // YYYY-MM
     
     const saved = localStorage.getItem('brainova_chat_limit');

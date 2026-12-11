@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { supabase } from '@/src/lib/supabase';
 
 export interface Reward {
@@ -64,9 +64,9 @@ const normalizeStats = (stats: Partial<UserStats> | null | undefined): UserStats
     ...DEFAULT_STATS.highScores,
     ...(stats?.highScores || {}),
   },
-  weeklyPerformance: stats?.weeklyPerformance || [],
-  streakHistory: stats?.streakHistory || [],
-  rewardsHistory: stats?.rewardsHistory || [],
+  weeklyPerformance: (stats?.weeklyPerformance || []).map(day => ({ ...day })),
+  streakHistory: [...(stats?.streakHistory || [])],
+  rewardsHistory: (stats?.rewardsHistory || []).map(reward => ({ ...reward })),
 });
 
 const normalizeSession = (session: any): GameSession => ({
@@ -81,33 +81,59 @@ const normalizeSession = (session: any): GameSession => ({
   maxLevel: session.max_level ?? session.maxLevel ?? undefined,
 });
 
-export function useProgress() {
+export interface ProgressContextValue {
+  stats: UserStats;
+  sessions: GameSession[];
+  recordGame: (session: Omit<GameSession, 'id' | 'timestamp'>) => Promise<void>;
+  awardBonus: (title: string, xpAmount: number, coinsAmount?: number) => void;
+  isProgressReady: boolean;
+  progressError: string | null;
+  retryProgress: () => void;
+}
+
+const ProgressContext = createContext<ProgressContextValue | null>(null);
+
+function useProgressStore(): ProgressContextValue {
 
   const [stats, setStats] = useState<UserStats>(DEFAULT_STATS);
   const [sessions, setSessions] = useState<GameSession[]>([]);
-  const [userId, setUserId] = useState<string | null>(null);
-  const [loadedRemoteUserId, setLoadedRemoteUserId] = useState<string | null>(null);
+  const [userId, setUserId] = useState<string | null | undefined>(supabase ? undefined : null);
+  const [loadedOwner, setLoadedOwner] = useState<string | null | undefined>(undefined);
+  const [progressError, setProgressError] = useState<string | null>(null);
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  const persistedStats = useRef<UserStats | null>(null);
+  const isProgressReady = userId !== undefined && loadedOwner === userId;
+  const retryProgress = () => setLoadAttempt(attempt => attempt + 1);
 
   useEffect(() => {
     if (!supabase) return;
 
-    supabase.auth.getSession().then(({ data: { session } }) => {
+    let active = true;
+    let authEventReceived = false;
+    supabase.auth.getSession().then(({ data: { session }, error }) => {
+      if (!active || authEventReceived) return;
+      if (error) throw error;
       setUserId(session?.user?.id || null);
+    }).catch(() => {
+      if (active && !authEventReceived) setProgressError('Unable to load your session. Please try again.');
     });
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUserId(session?.user?.id || null);
+      authEventReceived = true;
+      if (active) setUserId(session?.user?.id || null);
     });
 
-    return () => subscription.unsubscribe();
-  }, []);
+    return () => { active = false; subscription.unsubscribe(); };
+  }, [loadAttempt]);
 
   useEffect(() => {
     let ignore = false;
+    if (userId === undefined) return;
+    setLoadedOwner(undefined);
+    setProgressError(null);
 
     const loadData = async () => {
       if (supabase && userId) {
-        setLoadedRemoteUserId(null);
         try {
           const { data: statsData, error: statsError } = await supabase
             .from('user_stats')
@@ -126,37 +152,35 @@ export function useProgress() {
           if (sessionsError) throw sessionsError;
 
           if (!ignore) {
-            setStats(normalizeStats(statsData?.stats));
+            const loadedStats = normalizeStats(statsData?.stats);
+            persistedStats.current = loadedStats;
+            setStats(loadedStats);
             setSessions((sessionsData || []).map(normalizeSession));
-            setLoadedRemoteUserId(userId);
+            setLoadedOwner(userId);
           }
         } catch (e) {
           console.error('Error loading from supabase', e);
-          if (!ignore) setLoadedRemoteUserId(userId);
+          if (!ignore) setProgressError('Your saved progress could not be loaded. Please try again before training.');
         }
         return;
       }
 
-      setLoadedRemoteUserId(null);
-      const savedStats = localStorage.getItem('brainova_stats_v2');
-      if (savedStats && savedStats.includes('"memory":1250')) {
-        localStorage.removeItem('brainova_stats_v2');
-        localStorage.removeItem('brainova_sessions_v2');
-        return;
-      }
-
-      const savedSessions = localStorage.getItem('brainova_sessions_v2');
-
-      if (savedStats) {
-        try { setStats(normalizeStats(JSON.parse(savedStats))); } catch (e) {}
-      } else {
-        setStats(DEFAULT_STATS);
-      }
-
-      if (savedSessions) {
-        try { setSessions(JSON.parse(savedSessions)); } catch (e) {}
-      } else {
-        setSessions([]);
+      try {
+        const savedStats = localStorage.getItem('brainova_stats_v2');
+        const savedSessions = localStorage.getItem('brainova_sessions_v2');
+        const parsedStats = savedStats ? JSON.parse(savedStats) : null;
+        const parsedSessions = savedSessions ? JSON.parse(savedSessions) : [];
+        if ((parsedStats !== null && (typeof parsedStats !== 'object' || Array.isArray(parsedStats))) || !Array.isArray(parsedSessions)) {
+          throw new Error('Invalid saved progress');
+        }
+        const loadedStats = normalizeStats(parsedStats);
+        persistedStats.current = loadedStats;
+        setStats(loadedStats);
+        setSessions(parsedSessions);
+        setLoadedOwner(null);
+      } catch (error) {
+        console.error('Unable to read local progress', error);
+        setProgressError('Your saved progress could not be read. It has been kept unchanged. Please try again.');
       }
     };
 
@@ -165,24 +189,29 @@ export function useProgress() {
     return () => {
       ignore = true;
     };
-  }, [userId]);
+  }, [userId, loadAttempt]);
 
   useEffect(() => {
+    // Never write before loading the current account or from a read-only mount.
+    if (!isProgressReady || persistedStats.current === stats) return;
     if (userId && supabase) {
-      if (loadedRemoteUserId !== userId) return;
       supabase.from('user_stats').upsert({ user_id: userId, stats }).then(({ error }) => {
         if (error) console.error('Failed to save stats to supabase', error);
       });
     } else {
-      localStorage.setItem('brainova_stats_v2', JSON.stringify(stats));
+      try {
+        localStorage.setItem('brainova_stats_v2', JSON.stringify(stats));
+      } catch (error) { console.error('Unable to save local progress', error); }
     }
-  }, [stats, userId, loadedRemoteUserId]);
+  }, [stats, userId, isProgressReady]);
 
   useEffect(() => {
-    if (!userId) {
-      localStorage.setItem('brainova_sessions_v2', JSON.stringify(sessions));
+    if (isProgressReady && !userId) {
+      try {
+        localStorage.setItem('brainova_sessions_v2', JSON.stringify(sessions));
+      } catch (error) { console.error('Unable to save local sessions', error); }
     }
-  }, [sessions, userId]);
+  }, [sessions, userId, isProgressReady]);
 
   const getLocalDateStr = () => {
     const now = new Date();
@@ -220,7 +249,7 @@ export function useProgress() {
 
   // Auto-correct streaks if user opens app on a new day
   useEffect(() => {
-    if (!stats || !stats.streakHistory) return;
+    if (!isProgressReady || !stats || !stats.streakHistory) return;
     const todayStr = getLocalDateStr();
     const { current, longest } = calculateStreaksFromHistory(stats.streakHistory, todayStr);
     
@@ -231,9 +260,10 @@ export function useProgress() {
         longestStreak: Math.max(prev.longestStreak || 0, longest)
       }));
     }
-  }, [stats.streakHistory, stats.dailyStreak, stats.longestStreak]);
+  }, [stats.streakHistory, stats.dailyStreak, stats.longestStreak, isProgressReady]);
 
   const recordGame = async (session: Omit<GameSession, 'id' | 'timestamp'>) => {
+    if (!isProgressReady) return;
     const now = new Date();
     const todayStr = getLocalDateStr();
 
@@ -244,26 +274,6 @@ export function useProgress() {
     };
 
     setSessions(prev => [...prev, newSession]);
-
-    if (userId && supabase) {
-      try {
-        const { error } = await supabase.from('game_sessions').insert({
-          user_id: userId,
-          game_id: session.gameId || null,
-          game_type: session.gameType,
-          score: session.score,
-          difficulty: session.difficulty,
-          timestamp: newSession.timestamp,
-          reaction_time: session.reactionTime || null,
-          max_level: session.maxLevel || null,
-          accuracy: session.accuracy || null,
-        });
-
-        if (error) throw error;
-      } catch (e) {
-        console.error('Failed to save session to supabase', e);
-      }
-    }
 
     setStats(prev => {
       const newStats = normalizeStats(prev);
@@ -323,9 +333,29 @@ export function useProgress() {
 
       return newStats;
     });
+    if (userId && supabase) {
+      try {
+        const { error } = await supabase.from('game_sessions').insert({
+          user_id: userId,
+          game_id: session.gameId || null,
+          game_type: session.gameType,
+          score: session.score,
+          difficulty: session.difficulty,
+          timestamp: newSession.timestamp,
+          reaction_time: session.reactionTime ?? null,
+          max_level: session.maxLevel ?? null,
+          accuracy: session.accuracy ?? null,
+        });
+
+        if (error) throw error;
+      } catch (e) {
+        console.error('Failed to save session to supabase', e);
+      }
+    }
   };
 
   const awardBonus = (title: string, xpAmount: number, coinsAmount: number = 0) => {
+    if (!isProgressReady) return;
     const now = new Date();
     setStats(prev => {
       const newStats = normalizeStats(prev);
@@ -353,5 +383,27 @@ export function useProgress() {
     sessions,
     recordGame,
     awardBonus,
+    isProgressReady,
+    progressError,
+    retryProgress,
   };
+}
+
+/**
+ * Shared provider so every screen and coach reads/writes the exact same user stats and sessions.
+ */
+export function ProgressProvider({ children }: { children: React.ReactNode }) {
+  const value = useProgressStore();
+  return React.createElement(ProgressContext.Provider, { value }, children);
+}
+
+/**
+ * Consumes the shared user progress store from ProgressProvider.
+ */
+export function useProgress(): ProgressContextValue {
+  const ctx = useContext(ProgressContext);
+  if (ctx) {
+    return ctx;
+  }
+  return useProgressStore();
 }

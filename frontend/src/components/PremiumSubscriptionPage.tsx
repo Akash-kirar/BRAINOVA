@@ -36,6 +36,7 @@ export default function PremiumSubscriptionPage({ onBack, onSkip, onSuccess }: {
                   setRequestSubmitted(true);
                   setTimeout(() => {
                     localStorage.setItem("brainova_is_pro", "true");
+                    window.dispatchEvent(new Event('brainova:pro-updated'));
                     onBack();
                     if (onSuccess) onSuccess();
                   }, 2500);
@@ -141,7 +142,7 @@ export default function PremiumSubscriptionPage({ onBack, onSkip, onSuccess }: {
               <div className="font-bold text-[18px] text-white">3 Months</div>
               <div className="text-[11px] font-bold tracking-wider mt-1 text-white/50 uppercase">Subscription</div>
             </div>
-            <div className="font-bold text-[24px] text-white">₹99</div>
+            <div className="font-bold text-[24px] text-white">₹499</div>
           </button>
 
           <button 

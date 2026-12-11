@@ -4,59 +4,16 @@ import { supabase } from '@/src/lib/supabase';
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
+import GameBoundary, { GameLoading } from './components/ui/GameBoundary';
 import { Brain, Cpu, Paintbrush, TrendingUp, TrendingDown, ChevronLeft, ChevronRight, ChevronDown, Sparkles, Mail, Lock, User, ArrowLeft, LogOut, Flame, Zap, Target, Activity, Play, Lightbulb, Calculator, Trophy, Star, Grid, RotateCcw, Box, Puzzle, Search, Clock, Type, Shuffle, BookOpen, ListOrdered, Link, Check, CheckCircle, Copy, Bot, Home, Gamepad2, Sparkle, Settings, FileText, Shield, ShieldAlert, Eye, HelpCircle, Download, Trash2, MessageSquare, Sliders, Globe, X, Mic, Send, CircleDollarSign, Heart, Flag, Moon, Crown, Compass, Camera, Images, Edit2, Instagram, Gift, CreditCard, Building, Wallet, Smartphone, Award, MoreVertical, Bell, Gem, Dumbbell, Calendar, Rocket, Sword, Sun, Hexagon, Octagon, Diamond, Triangle, Infinity as InfinityIcon, Orbit, Atom, Filter, RefreshCcw, ScanFace, Cuboid, Route, Layers, Palette, Smile, Brush, Shapes, Repeat, Hash, Split } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { AreaChart, Area, LineChart, Line, XAxis, YAxis, ResponsiveContainer } from 'recharts';
 
-import QuickTestGame from '@/src/features/quickactions/components/QuickTestGame';
-import PlacementModeGame from '@/src/features/quickactions/components/PlacementModeGame';
-import MemorySprintGame from '@/src/features/quickactions/components/MemorySprintGame';
-import MathDrillGame from '@/src/features/quickactions/components/MathDrillGame';
-import SmartGame from '@/src/features/quickactions/components/SmartGame';
 import GameCarousel from '@/src/components/ui/GameCarousel';
-import MemoryGridGame from '@/src/features/memory/components/MemoryGridGame';
-import ReactionSpeedGame from '@/src/features/reaction/components/ReactionSpeedGame';
-import CardMatchGame from '@/src/features/memory/components/CardMatchGame';
-import SequenceRecallGame from '@/src/features/memory/components/SequenceRecallGame';
-import PatternRecallGame from '@/src/features/memory/components/PatternRecallGame';
-import ImageMemoryGame from '@/src/features/memory/components/ImageMemoryGame';
-import ColorMemoryGame from '@/src/features/memory/components/ColorMemoryGame';
-import NumberRecallGame from '@/src/features/memory/components/NumberRecallGame';
-import WordRecallGame from '@/src/features/memory/components/WordRecallGame';
-import OddOneOutGame from '@/src/features/logic/components/OddOneOutGame';
 import { OnboardingScreens } from '@/src/features/onboarding/components/OnboardingScreens';
 import { SplashAnimation } from '@/src/features/onboarding/components/SplashAnimation';
-import FocusTapGame from '@/src/features/reaction/components/FocusTapGame';
 import { AuthScreen } from "@/src/features/auth/components/AuthScreen";
-import ColorMatchFocusGame from '@/src/features/logic/components/ColorMatchFocusGame';
-import SlidingPuzzleGame from '@/src/features/logic/components/SlidingPuzzleGame';
-import PatternLogicGame from '@/src/features/logic/components/PatternLogicGame';
-import SequenceLogicGame from '@/src/features/logic/components/SequenceLogicGame';
-import SmartGridPuzzleGame from '@/src/features/logic/components/SmartGridPuzzleGame';
-import CubeRotationPuzzleGame from '@/src/features/logic/components/CubeRotationPuzzleGame';
-import PuzzleMatchGame from '@/src/features/logic/components/PuzzleMatchGame';
-import HiddenPatternPuzzleGame from '@/src/features/logic/components/HiddenPatternPuzzleGame';
-import MathSprintGame from '@/src/features/logic/components/MathSprintGame';
-import NumberComparisonGame from '@/src/features/logic/components/NumberComparisonGame';
-import EquationBuilderGame from '@/src/features/logic/components/EquationBuilderGame';
-import ReactionTapGame from '@/src/features/reaction/components/ReactionTapGame';
-import ColorReactionGame from '@/src/features/reaction/components/ColorReactionGame';
-import FastButtonGame from '@/src/features/reaction/components/FastButtonGame';
-import ReactionLightGame from '@/src/features/reaction/components/ReactionLightGame';
-import SpeedCircleGame from '@/src/features/reaction/components/SpeedCircleGame';
-import ReactionTimerGame from '@/src/features/reaction/components/ReactionTimerGame';
-import TapTheMovingDotGame from '@/src/features/reaction/components/TapTheMovingDotGame';
-import FlashTapGame from '@/src/features/reaction/components/FlashTapGame';
-import WordBuilderGame from '@/src/features/vocabulary/components/WordBuilderGame';
-import VocabularyMatchGame from '@/src/features/vocabulary/components/VocabularyMatchGame';
-import MissingLetterGame from '@/src/features/vocabulary/components/MissingLetterGame';
-import WordSearchGame from '@/src/features/vocabulary/components/WordSearchGame';
-import WordMemoryGame from '@/src/features/memory/components/WordMemoryGame';
-import WordSequenceGame from '@/src/features/vocabulary/components/WordSequenceGame';
-import WordSpeedGame from '@/src/features/vocabulary/components/WordSpeedGame';
-import VocabularyBuilderGame from '@/src/features/vocabulary/components/VocabularyBuilderGame';
-import DailyTraining from '@/src/features/training/components/DailyTraining';
 import KickOffQuest from '@/src/features/onboarding/components/KickOffQuest';
 import AiCoachView from './components/AiCoachView';
 import BrainScoreCard from './components/BrainScoreCard';
@@ -75,6 +32,7 @@ import { useLeaderboard } from './hooks/useLeaderboard';
 import { ChallengesPage, ChallengeSubView } from './components/ChallengesPage';
 import { useBrowserBackNavigation, NavSnapshot } from './hooks/useBrowserBackNavigation';
 import { getUnlockedAchievementsCount } from './lib/achievements';
+import { calculateBrainScore, calculateTotalXP, getLocalDateString } from './lib/stats';
 import ChallengesIcon from './components/ChallengesIcon';
 import UserAvatar from './components/UserAvatar';
 import { BrainBuddyAvatar, AVATAR_THEMES } from './components/BrainBuddyAvatar';
@@ -82,73 +40,118 @@ import { useProgress, GameSession } from './hooks/useProgress';
 import { t, Language } from './i18n';
 import CelebrationOverlay from '@/src/components/ui/CelebrationOverlay';
 
-import PatternRecognitionGame from '@/src/features/visual/components/PatternRecognitionGame';
-import MentalRotationGame from '@/src/features/visual/components/MentalRotationGame';
-import SpatialReasoningGame from '@/src/features/visual/components/SpatialReasoningGame';
-import SymmetryTestGame from '@/src/features/spatial/components/SymmetryTestGame';
-import BlockCountGame from '@/src/features/spatial/components/BlockCountGame';
-import PerfectPathGame from '@/src/features/spatial/components/PerfectPathGame';
-import LayerLogicGame from '@/src/features/spatial/components/LayerLogicGame';
 
-import SpotTheDifferenceGame from '@/src/features/observation/components/SpotTheDifferenceGame';
-import FindHiddenObjectGame from '@/src/features/observation/components/FindHiddenObjectGame';
-import VisualSearchGame from '@/src/features/observation/components/VisualSearchGame';
-import ShadowMatchGame from '@/src/features/observation/components/ShadowMatchGame';
-import FindIdenticalGame from '@/src/features/observation/components/FindIdenticalGame';
-import ShapeCountGame from '@/src/features/observation/components/ShapeCountGame';
-import ColorAnomalyGame from '@/src/features/observation/components/ColorAnomalyGame';
-import PlanningGame from '@/src/features/executive/components/PlanningGame';
-import DecisionMakingGame from '@/src/features/executive/components/DecisionMakingGame';
-import TaskSwitchingGame from '@/src/features/executive/components/TaskSwitchingGame';
-import RuleSorterGame from '@/src/features/executive/components/RuleSorterGame';
-import GoNoGoGame from '@/src/features/executive/components/GoNoGoGame';
-import SequencePlannerGame from '@/src/features/executive/components/SequencePlannerGame';
-import MemoryUpdaterGame from '@/src/features/executive/components/MemoryUpdaterGame';
-import PatternCreationGame from '@/src/features/creativity/components/PatternCreationGame';
-import CreativeThinkingGame from '@/src/features/creativity/components/CreativeThinkingGame';
-import PuzzleDesignGame from '@/src/features/creativity/components/PuzzleDesignGame';
-import ColorMixerGame from '@/src/features/creativity/components/ColorMixerGame';
-import EmojiStoryGame from '@/src/features/creativity/components/EmojiStoryGame';
-import PixelArtGame from '@/src/features/creativity/components/PixelArtGame';
-import ShapeBuilderGame from '@/src/features/creativity/components/ShapeBuilderGame';
-import DeductionMasterGame from './components/DeductionMasterGame';
-import TruthOrTrapGame from './components/TruthOrTrapGame';
-import MissingNumberGame from './components/MissingNumberGame';
-import SpeedTapGame from './components/SpeedTapGame';
-import StopAtRightTimeGame from './components/StopAtRightTimeGame';
-import ColorFinderGame from './components/ColorFinderGame';
-import SynonymChallengeGame from './components/SynonymChallengeGame';
-import ShapeCountingGame from './components/ShapeCountingGame';
-import ShapeMatchingGame from './components/ShapeMatchingGame';
-import FindTheNumberGame from './components/FindTheNumberGame';
-import CountTheObjectsGame from './components/CountTheObjectsGame';
-import PriorityMasterGame from './components/PriorityMasterGame';
-import RuleSwitchGame from './components/RuleSwitchGame';
-import CompleteTheDrawingGame from './components/CompleteTheDrawingGame';
-import CreativeConnectionsGame from './components/CreativeConnectionsGame';
-import NumberSequenceGame from './components/NumberSequenceGame';
-import ShapeSequenceGame from './components/ShapeSequenceGame';
-import MatchstickPuzzleGame from './components/MatchstickPuzzleGame';
-import WaterSortGame from './components/WaterSortGame';
-import FastNumberComparisonGame from './components/FastNumberComparisonGame';
-import QuickSymbolMatchGame from './components/QuickSymbolMatchGame';
-import SortByCategoryGame from './components/SortByCategoryGame';
-import OppositeAnswerGame from './components/OppositeAnswerGame';
-import PathFinderGame from './components/PathFinderGame';
-import BoxPusherGame from './components/BoxPusherGame';
-import BestChoiceGame from './components/BestChoiceGame';
-import RiskOrRewardGame from './components/RiskOrRewardGame';
-import NumberAndColorGame from './components/NumberAndColorGame';
-import DualTargetGame from './components/DualTargetGame';
-import MiniSudokuGame from './components/MiniSudokuGame';
-import NumberGridGame from './components/NumberGridGame';
-import SimpleMazeGame from './components/SimpleMazeGame';
-import FollowThePathGame from './components/FollowThePathGame';
-import KnowledgeQuizGame from './components/KnowledgeQuizGame';
-import TrueOrFalseGame from './components/TrueOrFalseGame';
 import usePWAInstall from './hooks/usePWAInstall';
 import PWAInstallPrompt from './components/PWAInstallPrompt';
 
+
+const QuickTestGame = lazy(() => import('@/src/features/quickactions/components/QuickTestGame'));
+const PlacementModeGame = lazy(() => import('@/src/features/quickactions/components/PlacementModeGame'));
+const MemorySprintGame = lazy(() => import('@/src/features/quickactions/components/MemorySprintGame'));
+const MathDrillGame = lazy(() => import('@/src/features/quickactions/components/MathDrillGame'));
+const SmartGame = lazy(() => import('@/src/features/quickactions/components/SmartGame'));
+const MemoryGridGame = lazy(() => import('@/src/features/memory/components/MemoryGridGame'));
+const ReactionSpeedGame = lazy(() => import('@/src/features/reaction/components/ReactionSpeedGame'));
+const CardMatchGame = lazy(() => import('@/src/features/memory/components/CardMatchGame'));
+const SequenceRecallGame = lazy(() => import('@/src/features/memory/components/SequenceRecallGame'));
+const PatternRecallGame = lazy(() => import('@/src/features/memory/components/PatternRecallGame'));
+const ImageMemoryGame = lazy(() => import('@/src/features/memory/components/ImageMemoryGame'));
+const ColorMemoryGame = lazy(() => import('@/src/features/memory/components/ColorMemoryGame'));
+const NumberRecallGame = lazy(() => import('@/src/features/memory/components/NumberRecallGame'));
+const WordRecallGame = lazy(() => import('@/src/features/memory/components/WordRecallGame'));
+const OddOneOutGame = lazy(() => import('@/src/features/logic/components/OddOneOutGame'));
+const FocusTapGame = lazy(() => import('@/src/features/reaction/components/FocusTapGame'));
+const ColorMatchFocusGame = lazy(() => import('@/src/features/logic/components/ColorMatchFocusGame'));
+const SlidingPuzzleGame = lazy(() => import('@/src/features/logic/components/SlidingPuzzleGame'));
+const PatternLogicGame = lazy(() => import('@/src/features/logic/components/PatternLogicGame'));
+const SequenceLogicGame = lazy(() => import('@/src/features/logic/components/SequenceLogicGame'));
+const SmartGridPuzzleGame = lazy(() => import('@/src/features/logic/components/SmartGridPuzzleGame'));
+const CubeRotationPuzzleGame = lazy(() => import('@/src/features/logic/components/CubeRotationPuzzleGame'));
+const PuzzleMatchGame = lazy(() => import('@/src/features/logic/components/PuzzleMatchGame'));
+const HiddenPatternPuzzleGame = lazy(() => import('@/src/features/logic/components/HiddenPatternPuzzleGame'));
+const MathSprintGame = lazy(() => import('@/src/features/logic/components/MathSprintGame'));
+const NumberComparisonGame = lazy(() => import('@/src/features/logic/components/NumberComparisonGame'));
+const EquationBuilderGame = lazy(() => import('@/src/features/logic/components/EquationBuilderGame'));
+const ReactionTapGame = lazy(() => import('@/src/features/reaction/components/ReactionTapGame'));
+const ColorReactionGame = lazy(() => import('@/src/features/reaction/components/ColorReactionGame'));
+const FastButtonGame = lazy(() => import('@/src/features/reaction/components/FastButtonGame'));
+const ReactionLightGame = lazy(() => import('@/src/features/reaction/components/ReactionLightGame'));
+const SpeedCircleGame = lazy(() => import('@/src/features/reaction/components/SpeedCircleGame'));
+const ReactionTimerGame = lazy(() => import('@/src/features/reaction/components/ReactionTimerGame'));
+const TapTheMovingDotGame = lazy(() => import('@/src/features/reaction/components/TapTheMovingDotGame'));
+const FlashTapGame = lazy(() => import('@/src/features/reaction/components/FlashTapGame'));
+const WordBuilderGame = lazy(() => import('@/src/features/vocabulary/components/WordBuilderGame'));
+const VocabularyMatchGame = lazy(() => import('@/src/features/vocabulary/components/VocabularyMatchGame'));
+const MissingLetterGame = lazy(() => import('@/src/features/vocabulary/components/MissingLetterGame'));
+const WordSearchGame = lazy(() => import('@/src/features/vocabulary/components/WordSearchGame'));
+const WordMemoryGame = lazy(() => import('@/src/features/memory/components/WordMemoryGame'));
+const WordSequenceGame = lazy(() => import('@/src/features/vocabulary/components/WordSequenceGame'));
+const WordSpeedGame = lazy(() => import('@/src/features/vocabulary/components/WordSpeedGame'));
+const VocabularyBuilderGame = lazy(() => import('@/src/features/vocabulary/components/VocabularyBuilderGame'));
+const DailyTraining = lazy(() => import('@/src/features/training/components/DailyTraining'));
+const PatternRecognitionGame = lazy(() => import('@/src/features/visual/components/PatternRecognitionGame'));
+const MentalRotationGame = lazy(() => import('@/src/features/visual/components/MentalRotationGame'));
+const SpatialReasoningGame = lazy(() => import('@/src/features/visual/components/SpatialReasoningGame'));
+const SymmetryTestGame = lazy(() => import('@/src/features/spatial/components/SymmetryTestGame'));
+const BlockCountGame = lazy(() => import('@/src/features/spatial/components/BlockCountGame'));
+const PerfectPathGame = lazy(() => import('@/src/features/spatial/components/PerfectPathGame'));
+const LayerLogicGame = lazy(() => import('@/src/features/spatial/components/LayerLogicGame'));
+const SpotTheDifferenceGame = lazy(() => import('@/src/features/observation/components/SpotTheDifferenceGame'));
+const FindHiddenObjectGame = lazy(() => import('@/src/features/observation/components/FindHiddenObjectGame'));
+const VisualSearchGame = lazy(() => import('@/src/features/observation/components/VisualSearchGame'));
+const ShadowMatchGame = lazy(() => import('@/src/features/observation/components/ShadowMatchGame'));
+const FindIdenticalGame = lazy(() => import('@/src/features/observation/components/FindIdenticalGame'));
+const ShapeCountGame = lazy(() => import('@/src/features/observation/components/ShapeCountGame'));
+const ColorAnomalyGame = lazy(() => import('@/src/features/observation/components/ColorAnomalyGame'));
+const PlanningGame = lazy(() => import('@/src/features/executive/components/PlanningGame'));
+const DecisionMakingGame = lazy(() => import('@/src/features/executive/components/DecisionMakingGame'));
+const TaskSwitchingGame = lazy(() => import('@/src/features/executive/components/TaskSwitchingGame'));
+const RuleSorterGame = lazy(() => import('@/src/features/executive/components/RuleSorterGame'));
+const GoNoGoGame = lazy(() => import('@/src/features/executive/components/GoNoGoGame'));
+const SequencePlannerGame = lazy(() => import('@/src/features/executive/components/SequencePlannerGame'));
+const MemoryUpdaterGame = lazy(() => import('@/src/features/executive/components/MemoryUpdaterGame'));
+const PatternCreationGame = lazy(() => import('@/src/features/creativity/components/PatternCreationGame'));
+const CreativeThinkingGame = lazy(() => import('@/src/features/creativity/components/CreativeThinkingGame'));
+const PuzzleDesignGame = lazy(() => import('@/src/features/creativity/components/PuzzleDesignGame'));
+const ColorMixerGame = lazy(() => import('@/src/features/creativity/components/ColorMixerGame'));
+const EmojiStoryGame = lazy(() => import('@/src/features/creativity/components/EmojiStoryGame'));
+const PixelArtGame = lazy(() => import('@/src/features/creativity/components/PixelArtGame'));
+const ShapeBuilderGame = lazy(() => import('@/src/features/creativity/components/ShapeBuilderGame'));
+const DeductionMasterGame = lazy(() => import('./components/DeductionMasterGame'));
+const TruthOrTrapGame = lazy(() => import('./components/TruthOrTrapGame'));
+const MissingNumberGame = lazy(() => import('./components/MissingNumberGame'));
+const SpeedTapGame = lazy(() => import('./components/SpeedTapGame'));
+const StopAtRightTimeGame = lazy(() => import('./components/StopAtRightTimeGame'));
+const ColorFinderGame = lazy(() => import('./components/ColorFinderGame'));
+const SynonymChallengeGame = lazy(() => import('./components/SynonymChallengeGame'));
+const ShapeCountingGame = lazy(() => import('./components/ShapeCountingGame'));
+const ShapeMatchingGame = lazy(() => import('./components/ShapeMatchingGame'));
+const FindTheNumberGame = lazy(() => import('./components/FindTheNumberGame'));
+const CountTheObjectsGame = lazy(() => import('./components/CountTheObjectsGame'));
+const PriorityMasterGame = lazy(() => import('./components/PriorityMasterGame'));
+const RuleSwitchGame = lazy(() => import('./components/RuleSwitchGame'));
+const CompleteTheDrawingGame = lazy(() => import('./components/CompleteTheDrawingGame'));
+const CreativeConnectionsGame = lazy(() => import('./components/CreativeConnectionsGame'));
+const NumberSequenceGame = lazy(() => import('./components/NumberSequenceGame'));
+const ShapeSequenceGame = lazy(() => import('./components/ShapeSequenceGame'));
+const MatchstickPuzzleGame = lazy(() => import('./components/MatchstickPuzzleGame'));
+const WaterSortGame = lazy(() => import('./components/WaterSortGame'));
+const FastNumberComparisonGame = lazy(() => import('./components/FastNumberComparisonGame'));
+const QuickSymbolMatchGame = lazy(() => import('./components/QuickSymbolMatchGame'));
+const SortByCategoryGame = lazy(() => import('./components/SortByCategoryGame'));
+const OppositeAnswerGame = lazy(() => import('./components/OppositeAnswerGame'));
+const PathFinderGame = lazy(() => import('./components/PathFinderGame'));
+const BoxPusherGame = lazy(() => import('./components/BoxPusherGame'));
+const BestChoiceGame = lazy(() => import('./components/BestChoiceGame'));
+const RiskOrRewardGame = lazy(() => import('./components/RiskOrRewardGame'));
+const NumberAndColorGame = lazy(() => import('./components/NumberAndColorGame'));
+const DualTargetGame = lazy(() => import('./components/DualTargetGame'));
+const MiniSudokuGame = lazy(() => import('./components/MiniSudokuGame'));
+const NumberGridGame = lazy(() => import('./components/NumberGridGame'));
+const SimpleMazeGame = lazy(() => import('./components/SimpleMazeGame'));
+const FollowThePathGame = lazy(() => import('./components/FollowThePathGame'));
+const KnowledgeQuizGame = lazy(() => import('./components/KnowledgeQuizGame'));
+const TrueOrFalseGame = lazy(() => import('./components/TrueOrFalseGame'));
 
 const mapNodesBase = [
   { id: 25, title: 'Infinite', xp: '106000', maxXP: '1000000', x: 240, y: 150, icon: Atom, color: '#f43f5e', labelColor: '#fb7185', labelPos: 'left' },
@@ -587,7 +590,7 @@ export default function App() {
 
   const handleGameCompleteWrapper = (session: Omit<GameSession, 'id' | 'timestamp'>) => {
     const prevDate = stats.lastPlayedDate;
-    const today = new Date().toISOString().split('T')[0];
+    const today = getLocalDateString();
     const isNewStreak = prevDate !== today;
 
     recordGame({
@@ -620,7 +623,15 @@ export default function App() {
     setActiveGameDetails(gameId);
   };
 
-  const [likedGames, setLikedGames] = useState<string[]>([]);
+  const [likedGames, setLikedGames] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem('brainova_liked_games');
+      const parsed = saved ? JSON.parse(saved) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  });
   const [searchQuery, setSearchQuery] = useState('');
   const [profileTab, setProfileTab] = useState<'performance' | 'achievements'>('performance');
   const [activityDuration, setActivityDuration] = useState<'daily'|'monthly'|'yearly'>('daily');
@@ -790,7 +801,7 @@ export default function App() {
     setIsEditNameOpen(false);
   };
   
-  const { stats, sessions, recordGame, awardBonus } = useProgress();
+  const { stats, sessions, recordGame, awardBonus, isProgressReady, progressError, retryProgress } = useProgress();
   const { entries, currentUserId, loading } = useLeaderboard();
   
   const actualUserRank = entries.findIndex(e => e.id === currentUserId) + 1;
@@ -906,13 +917,13 @@ export default function App() {
         const d = new Date(dNow.getTime() - i * 24 * 60 * 60 * 1000);
         days.push({
           label: d.toLocaleDateString('en-US', { weekday: 'short' }),
-          dateString: d.toISOString().split('T')[0],
+          dateString: getLocalDateString(d),
           xp: 0
         });
       }
       
       sessions.forEach(s => {
-        const sDate = new Date(s.timestamp).toISOString().split('T')[0];
+        const sDate = getLocalDateString(new Date(s.timestamp));
         const dayMatch = days.find(d => d.dateString === sDate);
         if (dayMatch) {
           dayMatch.xp += s.score;
@@ -969,9 +980,7 @@ export default function App() {
   };
 
   const currentLpi = {
-    overall: Math.round(
-      (Object.values(stats.highScores) as number[]).reduce((sum, score) => sum + (score || 0), 0) / 10
-    ) || 0,
+    overall: calculateBrainScore(stats.highScores),
     speed: stats.highScores.speed || 0,
     memory: stats.highScores.memory || 0,
     focus: stats.highScores.focus || 0,
@@ -998,10 +1007,24 @@ export default function App() {
   };
   const completedMissionsCount = getTodayCompletedMissions();
 
-  const totalXP = Math.max(
-    stats.totalXp || 0,
-    sessions.reduce((acc, curr) => acc + curr.score, 0)
-  );
+  const totalXP = calculateTotalXP(stats, sessions);
+
+  const liveLeaderboardEntries = React.useMemo(() => {
+    if (!currentUserId || !isProgressReady) return entries;
+    let found = false;
+    const updated = entries.map((entry) => {
+      if (entry.id !== currentUserId) return entry;
+      found = true;
+      return { ...entry, xp: Math.max(entry.xp, totalXP) };
+    });
+    if (!found) {
+      return updated;
+    }
+    return [...updated].sort((a, b) => b.xp - a.xp || a.name.localeCompare(b.name));
+  }, [entries, currentUserId, isProgressReady, totalXP]);
+
+  const liveUserRank = liveLeaderboardEntries.findIndex(e => e.id === currentUserId) + 1;
+  const liveDisplayRank = liveUserRank > 0 ? liveUserRank : displayRank;
 
   const novaAdvice = React.useMemo(() => {
     const labelMap: Record<string, string> = {
@@ -1170,11 +1193,17 @@ export default function App() {
   }, []);
 
   const toggleLikedGame = (gameId: string) => {
-    setLikedGames(prev => 
-      prev.includes(gameId) 
+    setLikedGames(prev => {
+      const next = prev.includes(gameId)
         ? prev.filter(id => id !== gameId)
-        : [...prev, gameId]
-    );
+        : [...prev, gameId];
+      try {
+        localStorage.setItem('brainova_liked_games', JSON.stringify(next));
+      } catch {
+        // Ignore storage quota issues
+      }
+      return next;
+    });
   };
 
   // Format weekly performance for the chart
@@ -1183,7 +1212,7 @@ export default function App() {
     const dNow = new Date();
     for (let i = 6; i >= 0; i--) {
       const d = new Date(dNow.getTime() - i * 24 * 60 * 60 * 1000);
-      const dateStr = d.toISOString().split('T')[0];
+      const dateStr = getLocalDateString(d);
       const perf = stats.weeklyPerformance.find(p => p.date === dateStr);
       days.push({
         day: d.toLocaleDateString('en-US', { weekday: 'short' }),
@@ -1337,6 +1366,18 @@ export default function App() {
       </div>
     );
   }
+  if (isLoggedIn && !isProgressReady) {
+    return (
+      <main className="min-h-[100dvh] bg-[#0a0a0c] text-white flex items-center justify-center px-6">
+        <div className="max-w-sm text-center" role={progressError ? 'alert' : 'status'}>
+          <Brain className="w-12 h-12 mx-auto mb-5 text-indigo-400" aria-hidden="true" />
+          <h1 className="text-xl font-bold mb-3">{progressError ? 'Let’s reconnect to your progress' : 'Loading your progress'}</h1>
+          <p className="text-sm text-white/60 leading-relaxed">{progressError || 'Getting your scores, streaks, and training history ready.'}</p>
+          {progressError && <button onClick={retryProgress} className="mt-6 rounded-2xl bg-indigo-500 px-6 py-3 font-semibold hover:bg-indigo-400 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-300">Try again</button>}
+        </div>
+      </main>
+    );
+  }
   if (isAiAnalysisOpen) {
     return (
       <div className="flex flex-col h-[100dvh] bg-[#0a0a0c] font-sans text-white relative overflow-hidden" style={getModeStyles()}>
@@ -1394,7 +1435,7 @@ export default function App() {
         <LeaderboardPage 
           onBack={() => setIsLeaderboardOpen(false)} 
           profileName={profileName} 
-          entries={entries}
+          entries={liveLeaderboardEntries}
           loading={loading}
           currentUserId={currentUserId}
         />
@@ -1436,6 +1477,8 @@ export default function App() {
   if (isLoggedIn) {
     return (
       <GameContext.Provider value={{ gameId: activeGame, stats: activeGame ? getGameStats(activeGame) : { bestScore: 0, avgScore: 0, accuracy: '0%' } }}>
+        <GameBoundary key={activeGame || 'dashboard'} onBack={() => { setActiveGame(null); setGameSource(null); setCurrentTab('games'); }}>
+        <Suspense fallback={<GameLoading onBack={() => { setActiveGame(null); setGameSource(null); setCurrentTab('games'); }} />}>
         <div className="flex flex-col h-[100dvh] bg-[#0a0a0c] font-sans text-white relative overflow-hidden" style={getModeStyles()}>
           
           {activeGame === 'todays-mission' ? (
@@ -2660,7 +2703,7 @@ export default function App() {
                     setProfileTab('achievements');
                     setCurrentTab('profile');
                   }}
-                  onOpenPremium={() => setIsAdminPanelOpen(true)}
+                  onOpenPremium={() => setIsPremiumSubscriptionOpen(true)}
                 />
               </motion.div>
             )}
@@ -3305,7 +3348,7 @@ export default function App() {
                                 {/* Inner Thin Ring */}
                                 <div className="absolute inset-5 rounded-full border-[1px] border-cyan-400/30"></div>
                                 
-                                <span className="text-white font-bold text-5xl tracking-tight drop-shadow-md relative z-10">{displayRank}</span>
+                                <span className="text-white font-bold text-5xl tracking-tight drop-shadow-md relative z-10">{liveDisplayRank}</span>
                               </div>
                             </div>
                           );
@@ -4829,7 +4872,7 @@ export default function App() {
                             <p className="text-[12px] text-gray-400 uppercase tracking-[0.2em] font-medium">SUBSCRIPTION</p>
                           </div>
                           <div className="text-right">
-                            <span className="text-3xl font-bold text-white">₹99</span>
+                            <span className="text-3xl font-bold text-white">₹499</span>
                           </div>
                         </div>
 
@@ -4911,7 +4954,7 @@ export default function App() {
                       <div className="flex justify-between items-center text-lg">
                         <span className="font-semibold text-white/60">Price</span>
                         <span className={`font-bold ${promoApplied ? 'line-through text-white/40' : 'text-white'}`}>
-                          ₹{selectedPlan === '1month' ? '199' : selectedPlan === '6months' ? '99' : '1,999'}
+                          ₹{selectedPlan === '1month' ? '199' : selectedPlan === '6months' ? '499' : '1,999'}
                         </span>
                       </div>
                       {promoApplied && (
@@ -4919,8 +4962,8 @@ export default function App() {
                           <span className="font-semibold">Discounted Price</span>
                           <span className="font-bold">
                             ₹{promoApplied === 'INDIA' 
-                                ? (selectedPlan === '1month' ? '99' : selectedPlan === '6months' ? '49' : '999')
-                                : (selectedPlan === '1month' ? '159' : selectedPlan === '6months' ? '79' : '1,599')}
+                                ? (selectedPlan === '1month' ? '99' : selectedPlan === '6months' ? '249' : '999')
+                                : (selectedPlan === '1month' ? '159' : selectedPlan === '6months' ? '399' : '1,599')}
                           </span>
                         </div>
                       )}
@@ -5780,6 +5823,8 @@ export default function App() {
               installedRecently={pwa.installedRecently}
               onInstall={pwa.promptInstall}
             />
+</Suspense>
+</GameBoundary>
 </GameContext.Provider>
     );
   }

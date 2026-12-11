@@ -4,6 +4,7 @@ import { User, ChevronLeft, Bot, ChevronRight, Brain, Sparkles, Send, RefreshCw,
 import { useProgress } from '../hooks/useProgress';
 import { useChatLimit } from '../hooks/useChatLimit';
 import { getApiUrl } from '../lib/api';
+import { calculateTotalXP, getLocalDateString } from '../lib/stats';
 
 interface AiCoachViewProps {
   onOpenProfile?: () => void;
@@ -98,7 +99,7 @@ export default function AiCoachView({ profileName, onSend, onPlayGame, onOpenPro
   
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  const totalXP = sessions.reduce((acc, curr) => acc + curr.score, 0);
+  const totalXP = calculateTotalXP(stats, sessions);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -129,8 +130,8 @@ export default function AiCoachView({ profileName, onSend, onPlayGame, onOpenPro
     setMessages(prev => [...prev, { id: modelMsgId, role: 'model', text: '', isStreaming: true, timestamp: currentTime }]);
 
     try {
-      const todayStr = new Date().toISOString().split('T')[0];
-      const todayScore = sessions.filter(s => new Date(s.timestamp).toISOString().split('T')[0] === todayStr).reduce((acc, curr) => acc + curr.score, 0);
+      const todayStr = getLocalDateString();
+      const todayScore = sessions.filter(s => getLocalDateString(new Date(s.timestamp)) === todayStr).reduce((acc, curr) => acc + curr.score, 0);
       const languageInstruction = `\n\n[System Context:
 - User Profile Score / Total XP: ${totalXP}
 - Today's Score: ${todayScore}
